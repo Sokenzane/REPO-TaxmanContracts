@@ -1,0 +1,55 @@
+# Changelog
+
+All notable changes to this mod are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
+
+## [1.3.1] - 2026-12-16
+
+### Changed
+- New icon, in the shared look of the Sokenzane mods (3D render on a hazard-striped plinth, with the (S) stamp).
+- The README links to the [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/), now released (it was called Dev Hub).
+
+No gameplay change.
+
+## [1.3.0] - 2026-12-15
+
+### Notes
+
+- AI disclosure added to the README and to the assembly metadata, as Thunderstore asks. The README no longer links to Dev Hub, which is not released yet.
+
+### Changed
+- The contract board is now a **contract sheet** shown only while you hold the map open (Tab). It slides in on the left of the screen, styled as an old stamped tax form: ledger lines, check boxes, green **PAID** stamps on completed contracts, crossed-out **VOID** contracts, and a footer with the money paid and still on offer.
+- New `ShowWith` setting (`Map` by default, `Always` to keep the sheet on screen like before). `Visible` and the **F8** `ToggleKey` still turn the sheet on or off.
+- The sheet position uses new settings `SheetPositionX` / `SheetPositionY` (left middle by default). The old `PositionX` / `PositionY` values are no longer read.
+
+## [1.2.0] - 2026-12-15
+
+### Added
+- **Cursed Cargo** contract: extract a cursed valuable. Only drawn when the Cursed Valuables mod is installed and turned on, and the level has a cursed valuable (soft dependency: nothing changes without it). New `9. Cursed Cargo` config section (`Enabled`, `RewardK` 4, `CursedRequired` 1).
+- Dev menu listed in the optional Sokenzane Dev Hub (public `DevHubEntry` class).
+
+### Changed
+- Dev menu key is now **F6** by default (F9 belongs to the Dev Hub). Keys (`DevMenuKey`, board `ToggleKey`) are picked from a list, shown as a selector in REPOConfig.
+- `ContractsPerLevel` goes up to 6. The dev menu's "Redraw with all five" becomes "Redraw with every available contract".
+
+## [1.1.0] - 2026-12-15
+
+### Added
+- Developer / test menu (off by default, host only, F9): complete, fail, reset or add any contract, redraw the level's contracts or draw all five, with live debug info.
+- `8. Developer` config section with `DevMenuEnabled` and `DevMenuKey`.
+
+### Changed
+- The mod is now signed by its author, Sokenzane: plugin GUID `Sokenzane.TaxmanContracts`, Thunderstore package `Sokenzane-TaxmanContracts`. The settings file becomes `BepInEx/config/Sokenzane.TaxmanContracts.cfg`; settings saved under the old `asghans.TaxmanContracts.cfg` name are not read anymore.
+- A contract given again mid-level only counts what happens from then on (extracted valuables, lost valuables, monster orbs, deaths).
+- The Intact Delivery target is always picked among undamaged valuables.
+
+## [1.0.0] - 2026-12-15
+
+### Added
+- Five contracts offered by the Taxman at the start of each level: Intact Delivery, Radio Silence, All or Nothing, The Hunter and No Casualties.
+- Cash rewards paid into the run's money as soon as a contract is completed, scaling with the number of levels cleared.
+- On-screen contract board with progress and rewards, toggled with F8.
+- Big announcements when contracts are handed out, completed or failed.
+- Golden light on the Intact Delivery target, with its distance on the board.
+- Host-authoritative multiplayer sync through a Photon event; only the host needs the mod.
+- Configuration for every contract, reward and HUD option, editable in game with REPOConfig.
