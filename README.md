@@ -1,4 +1,6 @@
-<img src="https://raw.githubusercontent.com/Sokenzane/REPO-TaxmanContracts/main/icon.png" alt="" width="128" align="right">
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Sokenzane/REPO-TaxmanContracts/main/icon.png" alt="" width="160">
+</p>
 
 # Taxman Contracts
 
