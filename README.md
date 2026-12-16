@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/Sokenzane/REPO-TaxmanContracts/main/icon.png" alt="" width="128" align="right">
+
 # Taxman Contracts
 
 The Taxman has side jobs for you. Every level, he hands your team a few optional **contracts**. Fulfil them and he pays a cash bonus straight into the run's money. Fail them and you simply miss out on the bonus.
@@ -109,6 +111,8 @@ Found a bug or have an idea for a new contract? Contact Sokenzane, and attach yo
 This mod was made with the help of generative AI. The code, the icon and this README were made with **Claude**, Anthropic's AI model, following Sokenzane's ideas and direction. Sokenzane designed the mod and decides what goes into each release.
 
 ## Source and license
+
+Download on Thunderstore: https://thunderstore.io/c/repo/p/Sokenzane/TaxmanContracts/
 
 Source code: https://github.com/Sokenzane/REPO-TaxmanContracts
 
