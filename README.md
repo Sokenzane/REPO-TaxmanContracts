@@ -16,7 +16,7 @@ Works in solo and multiplayer. **Only the host needs the mod** for the contracts
 | **Radio Silence** | Stay silent on voice chat for 60 seconds while a monster is within 12 m of a living player. Talking near a monster resets the timer. Text-to-speech counts as talking. | Never fails, but the timer resets. Multiplayer only by default. | $2K |
 | **All or Nothing** | Extract every valuable that was on the map when the level started. | A single valuable is broken or lost. | $5K |
 | **The Hunter** | Extract the orb a monster drops when it dies. | The level ends without one. | $3K |
-| **No Casualties** | Finish the level without anyone dying. | Any player dies, even if revived later. | $3K |
+| **No Casualties** | Complete every extraction point without anyone dying. Paid the moment the last extraction point is done. | Any player dies, even if revived later. | $3K |
 | **Cursed Cargo** | Extract a cursed valuable. Only drawn when [Cursed Valuables](https://thunderstore.io/c/repo/p/Sokenzane/CursedValuables/) is installed too, and the level has at least one cursed valuable. | Every cursed valuable is broken or lost before enough are extracted. | $4K |
 
 By default, 3 of the available contracts (5, or 6 with Cursed Valuables) are drawn at random each level, and rewards grow by 10% for every level already cleared in the run. Contracts are not offered in the shop, the lobby, the arena or the tutorial.
@@ -87,7 +87,7 @@ Reviewed against the code of these mods, with the fixes needed already in place:
 - **REPOLib, MenuLib, REPOConfig**: compatible, no dependency. REPOConfig shows all the settings in game.
 - **LateJoinNow**: late joiners receive the contract sheet within 2 seconds, and a player who joins as a dead head does not fail No Casualties.
 - **Shop Items Spawn in Level**: compatible. A valuable only counts as extracted once the extractor has really consumed it.
-- **Return to Lobby**: leaving a level this way is not a clear, so No Casualties is not paid.
+- **Return to Lobby**: leaving a level this way before every extraction point is done is not a clear, so No Casualties is not paid.
 - **NajRoles**: valuables stored as cargo are not counted as lost.
 - **MapVote, MapVotePlusPlus, RetrievePlayerUpgrades, RobeStalker, EmberWords, BoobeesValuables**: no shared hooks, and their network event codes do not collide with this mod's.
 
