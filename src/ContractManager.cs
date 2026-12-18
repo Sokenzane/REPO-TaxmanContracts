@@ -411,6 +411,16 @@ namespace TaxmanContracts
 
             var cursed = Find(ContractType.CursedCargo);
             if (cursed != null) TickCursedCargo(cursed);
+
+            // No Casualties is won as soon as every extraction point is done with nobody dead, so the
+            // players see the check and the reward while still in the level. It used to be settled
+            // only when the truck left, as the level was unloading, and nobody ever saw it.
+            if (Find(ContractType.NoCasualties) != null
+                && RoundDirector.instance != null && RoundDirector.instance.allExtractionPointsCompleted)
+            {
+                ScanPlayers(); // a death this very frame still fails it
+                Complete(Find(ContractType.NoCasualties));
+            }
         }
 
         private void TickCursedCargo(Contract c)
