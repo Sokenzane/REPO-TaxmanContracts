@@ -3,6 +3,11 @@
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.2] - 2026-12-18
+
+### Fixed
+- **No Casualties** is now completed as soon as the last extraction point is done with nobody dead: the green check, the "contract complete" banner and the money show up right away. It used to be settled only when the truck left, while the level was unloading, so nobody saw it succeed.
+
 ## [1.3.1] - 2026-12-16
 
 ### Changed

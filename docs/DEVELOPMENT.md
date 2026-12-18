@@ -47,8 +47,10 @@ The project references the game DLLs in `H:\Games\Steam\steamapps\common\REPO\RE
 - **Deaths.** `PlayerAvatar.deadSet` is polled 5 times per second; only a player first seen alive can fail No Casualties.
 - **Radio Silence.** Uses `PlayerVoiceChat.isTalking` (synced by the game for every player) and the distance from living
   players to spawned enemies (`EnemyDirector.enemiesSpawned`).
-- **Level end.** A prefix on `RunManager.ChangeLevel` settles the contracts. No Casualties pays only on a real clear
-  (normal change, all extractions completed).
+- **No Casualties.** Completed (and paid) as soon as `RoundDirector.allExtractionPointsCompleted` is true with nobody dead,
+  so players see the check while still in the level.
+- **Level end.** A prefix on `RunManager.ChangeLevel` settles what is left: active contracts fail, except No Casualties on a
+  real clear (normal change, all extractions completed) as a fallback.
 - **Rewards.** `SemiFunc.StatSetRunCurrency`, which the game already syncs to every client.
 - **Sync.** The host sends a full snapshot (Photon event 156, payload tagged `"TXC"` + protocol version) on every change and every
   2 seconds, which also covers late joiners. Clients only accept it from the master client.
@@ -73,7 +75,7 @@ Solo:
 3. Intact Delivery: drop the glowing item once, the contract fails. On another level, extract it clean, the money goes up.
 4. All or Nothing: break any valuable, the contract fails.
 5. The Hunter: kill a monster, extract its orb.
-6. No Casualties: clear a level without dying, the reward is paid at departure.
+6. No Casualties: finish the last extraction point without dying, the check and the reward appear right away.
 
 Multiplayer (host with the mod, one friend with it, one without):
 1. Both modded players see the same sheet; the unmodded friend plays normally.

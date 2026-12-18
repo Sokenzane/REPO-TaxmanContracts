@@ -61,7 +61,7 @@ namespace TaxmanContracts
                 case ContractType.TheHunter:
                     return c.Goal > 1 ? $"Extract monster orbs ({c.Progress}/{c.Goal})" : "Extract a monster's orb";
                 case ContractType.NoCasualties:
-                    return "Finish the level with nobody dead";
+                    return "Do every extraction with nobody dead";
                 case ContractType.CursedCargo:
                     return c.Goal > 1 ? $"Extract cursed valuables ({c.Progress}/{c.Goal})" : "Extract a cursed valuable";
                 default:
