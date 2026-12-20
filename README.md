@@ -50,7 +50,7 @@ Contract rules (which contracts, how many, rewards, timers) are read **from the 
 | Cursed Cargo | `CursedRequired` | `1` | Cursed valuables needed (never more than the map holds). |
 | HUD | `ShowWith` | `Map` | `Map`: the sheet only shows while the map is open. `Always`: it stays on screen. |
 | HUD | `Visible`, `ToggleKey` | `true`, `F8` | Turns the sheet on or off. |
-| HUD | `SheetPositionX`, `SheetPositionY`, `Scale` | `0.03`, `0.5`, `1` | Where and how big the sheet is (left middle of the screen by default). |
+| HUD | `SheetAnchorX`, `SheetAnchorY`, `Scale` | `0.985`, `0.02`, `1` | Where and how big the sheet is (top right corner by default, clear of the upgrade list and the LEVEL number). |
 | HUD | `Announcements` | `true` | Big on-screen messages. |
 | Developer | `DevMenuEnabled` | `false` | Enables the dev / test menu (see below). |
 | Developer | `DevMenuKey` | `F6` | Opens or closes the dev menu. |

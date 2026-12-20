@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 namespace TaxmanContracts
 {
     /// <summary>
-    /// The contract sheet: a stamped tax form that slides in next to the map while the player holds it open (Tab).
+    /// The contract sheet: a stamped tax form that slides in at the top right of the screen while the player holds the map open (Tab).
     /// Drawn with IMGUI and textures made at runtime, so it needs no asset bundle and survives game updates.
     /// </summary>
     internal sealed class ContractHud : MonoBehaviour
@@ -102,23 +102,25 @@ namespace TaxmanContracts
             var view = cm != null ? cm.View : null;
             if (view == null || view.Contracts.Count == 0) return;
 
-            BuildStyles();
+            float footerLines = 1f;
+            string targetLine = TargetLine(cm, view);
+            if (targetLine != null) footerLines += 1f;
 
-            float s = Screen.height / 1080f * ModConfig.HudScale.Value;
+            float anchorX = ModConfig.HudPanelX.Value;
+            float anchorY = ModConfig.HudPanelY.Value;
+            float scale = FitScale(ModConfig.HudScale.Value, view.Contracts.Count, footerLines, anchorX, anchorY);
+            BuildStyles(scale);
+
+            float s = Screen.height / 1080f * scale;
             float width = 420f * s;
             float pad = 16f * s;
             float headerH = 78f * s;
             float rowH = _line.fontSize * 1.3f + _sub.fontSize * 1.35f + 12f * s;
-            float footerLines = 1f;
-            string targetLine = TargetLine(cm, view);
-            if (targetLine != null) footerLines += 1f;
             float footerH = footerLines * _footer.fontSize * 1.45f + 30f * s;
             float height = headerH + view.Contracts.Count * rowH + footerH;
 
-            // Ease out while sliding in from the left edge.
+            // Ease out while sliding in from the nearest side edge.
             float t = 1f - Mathf.Pow(1f - _shown, 3f);
-            float anchorX = ModConfig.HudPanelX.Value;
-            float anchorY = ModConfig.HudPanelY.Value;
             float x = Mathf.Clamp(Screen.width * anchorX - width * anchorX, 0f, Screen.width - width);
             float y = Mathf.Clamp(Screen.height * anchorY - height * anchorY, 0f, Screen.height - height);
             float from = anchorX > 0.5f ? Screen.width + 30f * s : -width - 30f * s;
@@ -315,9 +317,23 @@ namespace TaxmanContracts
             return st;
         }
 
-        private void BuildStyles()
+        /// <summary>
+        /// The game shows the upgrade list on the left and the LEVEL number on the right, in the middle of the
+        /// screen, while the map is open. In the top right corner (the default), shrink the sheet if needed so
+        /// it stays above the LEVEL number, whatever the number of contracts.
+        /// </summary>
+        private static float FitScale(float scale, int rows, float footerLines, float anchorX, float anchorY)
         {
-            float scale = ModConfig.HudScale.Value;
+            if (anchorX <= 0.5f || anchorY >= 0.5f) return scale;
+            // Sheet height at scale 1 on a 1080p screen (same formula as OnGUI, before font rounding).
+            float h1 = 78f + rows * (18f * 1.3f + 12f * 1.35f + 12f) + footerLines * 13f * 1.45f + 30f;
+            const float maxH = 1080f * 0.37f; // the LEVEL label starts at about 39 % of the screen height
+            if (h1 * scale <= maxH) return scale;
+            return Mathf.Max(0.5f, Mathf.Floor(maxH / h1 * 100f) / 100f);
+        }
+
+        private void BuildStyles(float scale)
+        {
             if (_title != null && _paper != null && _builtForHeight == Screen.height && Mathf.Approximately(_builtForScale, scale)) return;
             _builtForHeight = Screen.height;
             _builtForScale = scale;
