@@ -105,9 +105,9 @@ namespace TaxmanContracts
                 new AcceptableValueList<string>("Map", "Always")));
             HudToggleKey = cfg.Bind(h, "ToggleKey", "F8", KeyChoices.Describe("Key that turns the contract sheet on or off (same as Visible)."));
             // New key names (1.3.0) so the old top-right corner position saved in existing configs is not reused.
-            HudPanelX = cfg.Bind(h, "SheetPositionX", 0.03f, new ConfigDescription("Horizontal anchor of the contract sheet, 0 = left edge, 1 = right edge.", new AcceptableValueRange<float>(0f, 1f)));
-            HudPanelY = cfg.Bind(h, "SheetPositionY", 0.5f, new ConfigDescription("Vertical anchor of the contract sheet, 0 = top, 1 = bottom.", new AcceptableValueRange<float>(0f, 1f)));
-            HudScale = cfg.Bind(h, "Scale", 1f, new ConfigDescription("Size of the contract sheet.", new AcceptableValueRange<float>(0.5f, 2f)));
+            HudPanelX = cfg.Bind(h, "SheetAnchorX", 0.985f, new ConfigDescription("Horizontal anchor of the contract sheet, 0 = left edge, 1 = right edge.", new AcceptableValueRange<float>(0f, 1f)));
+            HudPanelY = cfg.Bind(h, "SheetAnchorY", 0.02f, new ConfigDescription("Vertical anchor of the contract sheet, 0 = top, 1 = bottom.", new AcceptableValueRange<float>(0f, 1f)));
+            HudScale = cfg.Bind(h, "Scale", 1f, new ConfigDescription("Size of the contract sheet. In the top right corner it shrinks on its own when needed to stay above the LEVEL number.", new AcceptableValueRange<float>(0.5f, 2f)));
             Announcements = cfg.Bind(h, "Announcements", true, "Show a big on-screen message when a contract is completed or failed.");
 
             const string d = "8. Developer";

@@ -1,6 +1,6 @@
 {
   "name": "TaxmanContracts",
-  "version_number": "1.3.2",
+  "version_number": "1.4.0",
   "website_url": "https://github.com/Sokenzane/REPO-TaxmanContracts",
   "description": "The Taxman offers optional contracts every level: extract a valuable intact, stay silent near monsters, extract everything, hunt a monster orb, lose no one, and extract a cursed valuable with Cursed Valuables. Cash rewards. Only the host needs it.",
   "dependencies": [
