@@ -3,6 +3,12 @@
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-20
+
+### Changed
+- The contract sheet now sits in the **top right corner** while you hold the map. On the left it covered the game's upgrade list. It shrinks a little when there are many contracts so it stays above the LEVEL number.
+- The position settings are renamed `SheetAnchorX` / `SheetAnchorY` so everyone gets the new spot. The old `SheetPositionX` / `SheetPositionY` values are no longer read.
+
 ## [1.3.2] - 2026-12-18
 
 ### Fixed
