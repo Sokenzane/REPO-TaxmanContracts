@@ -160,11 +160,11 @@ namespace TaxmanContracts
 
             // Header.
             float cy = r.y + 14f * s;
-            Text(new Rect(r.x + pad, cy, r.width - pad * 2, _agency.fontSize * 1.4f), "OFFICE OF THE TAXMAN", _agency, InkSoft, alpha);
+            Text(new Rect(r.x + pad, cy, r.width - pad * 2, _agency.fontSize * 1.4f), Lang.T("OFFICE OF THE TAXMAN", "BUREAU DU TAXMAN"), _agency, InkSoft, alpha);
             int level = RunManager.instance != null ? RunManager.instance.levelsCompleted + 1 : 1;
-            Text(new Rect(r.x + pad, cy, r.width - pad * 2, _formNo.fontSize * 1.4f), $"FORM TX-{level:00}", _formNo, InkSoft, alpha);
+            Text(new Rect(r.x + pad, cy, r.width - pad * 2, _formNo.fontSize * 1.4f), Lang.T($"FORM TX-{level:00}", $"FORMULAIRE TX-{level:00}"), _formNo, InkSoft, alpha);
             cy += _agency.fontSize * 1.3f;
-            Text(new Rect(r.x + pad, cy, r.width - pad * 2, _title.fontSize * 1.4f), "CONTRACTS", _title, Ink, alpha);
+            Text(new Rect(r.x + pad, cy, r.width - pad * 2, _title.fontSize * 1.4f), Lang.T("CONTRACTS", "CONTRATS"), _title, Ink, alpha);
             cy = r.y + headerH - 8f * s;
             Fill(new Rect(r.x + pad, cy, r.width - pad * 2, 2f * s), Ink, alpha);
             Fill(new Rect(r.x + pad, cy + 4f * s, r.width - pad * 2, 1f * s), Ink, alpha);
@@ -191,8 +191,8 @@ namespace TaxmanContracts
             }
             cy += 8f * s;
             float fh = _footer.fontSize * 1.45f;
-            Text(new Rect(r.x + pad, cy, r.width - pad * 2, fh), $"Paid ${paid}K   ·   On offer ${open}K", _footer, Ink, alpha);
-            Text(new Rect(r.x + pad, cy, r.width - pad * 2, fh), "— The Taxman", _lineRight, InkFaded, alpha, _footer.fontSize, FontStyle.Italic);
+            Text(new Rect(r.x + pad, cy, r.width - pad * 2, fh), Lang.T($"Paid ${paid}K   ·   On offer ${open}K", $"Payé ${paid}K   ·   En jeu ${open}K"), _footer, Ink, alpha);
+            Text(new Rect(r.x + pad, cy, r.width - pad * 2, fh), Lang.T("— The Taxman", "— Le Taxman"), _lineRight, InkFaded, alpha, _footer.fontSize, FontStyle.Italic);
             cy += fh;
             if (targetLine != null)
                 Text(new Rect(r.x + pad, cy, r.width - pad * 2, fh), targetLine, _footer, AmberInk, alpha);
@@ -225,13 +225,13 @@ namespace TaxmanContracts
                 Fill(new Rect(textX - 2f * s, row.y + lineH * 0.52f, w + 4f * s, 2f * s), RedInk, alpha * 0.85f);
             }
 
-            string sub = done ? "Done, reward paid."
-                : failed ? "Contract broken. No payment."
+            string sub = done ? Lang.T("Done, reward paid.", "Fait, prime versée.")
+                : failed ? Lang.T("Contract broken. No payment.", "Contrat rompu. Aucun paiement.")
                 : ContractTexts.Objective(c, view.TargetName);
             Text(new Rect(textX, row.y + lineH, textW, subH), sub, _sub, failed ? InkFaded : InkSoft, alpha);
 
-            if (done) Stamp("PAID", new Vector2(row.xMax - 62f * s, row.y + lineH + subH * 0.35f), -11f, GreenInk, s, alpha);
-            else if (failed) Stamp("VOID", new Vector2(row.xMax - 62f * s, row.y + lineH + subH * 0.35f), 9f, RedInk, s, alpha);
+            if (done) Stamp(Lang.T("PAID", "PAYÉ"), new Vector2(row.xMax - 62f * s, row.y + lineH + subH * 0.35f), -11f, GreenInk, s, alpha);
+            else if (failed) Stamp(Lang.T("VOID", "NUL"), new Vector2(row.xMax - 62f * s, row.y + lineH + subH * 0.35f), 9f, RedInk, s, alpha);
         }
 
         /// <summary>A rubber stamp: bold letters in a double frame, tilted and a bit see-through.</summary>
@@ -287,7 +287,7 @@ namespace TaxmanContracts
             var cam = Camera.main;
             if (target == null || cam == null) return null;
             int meters = Mathf.RoundToInt(Vector3.Distance(cam.transform.position, target.transform.position));
-            return $"Marked valuable: {meters} m away";
+            return Lang.T($"Marked valuable: {meters} m away", $"Objet marqué : à {meters} m");
         }
 
         private void LoadFonts()

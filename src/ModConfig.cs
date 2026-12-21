@@ -35,6 +35,13 @@ namespace TaxmanContracts
         public static ConfigEntry<bool> CursedEnabled;
         public static ConfigEntry<int> CursedReward;
         public static ConfigEntry<int> CursedRequired;
+        public static ConfigEntry<bool> SafeEnabled;
+        public static ConfigEntry<int> SafeReward;
+        public static ConfigEntry<int> SafeRequired;
+        public static ConfigEntry<bool> BaitEnabled;
+        public static ConfigEntry<int> BaitReward;
+        public static ConfigEntry<int> BaitKillsRequired;
+        public static ConfigEntry<bool> BaitNeedsOwnedBait;
 
         // HUD (local)
         public static ConfigEntry<bool> HudVisible;
@@ -57,7 +64,7 @@ namespace TaxmanContracts
             const string g = "1. General";
             Enabled = cfg.Bind(g, "Enabled", true, "Turn the Taxman's contracts on or off (host setting).");
             ContractsPerLevel = cfg.Bind(g, "ContractsPerLevel", 3,
-                new ConfigDescription("How many contracts are offered each level (host setting).", new AcceptableValueRange<int>(1, 6)));
+                new ConfigDescription("How many contracts are offered each level (host setting).", new AcceptableValueRange<int>(1, 8)));
             RewardBonusPerLevelPercent = cfg.Bind(g, "RewardBonusPerLevelPercent", 10,
                 new ConfigDescription("Rewards grow by this percentage for every level already completed in the run (host setting).", new AcceptableValueRange<int>(0, 100)));
 
@@ -97,6 +104,22 @@ namespace TaxmanContracts
             CursedReward = cfg.Bind(c6, "RewardK", 4, new ConfigDescription("Reward in thousands of dollars ($K).", new AcceptableValueRange<int>(0, 50)));
             CursedRequired = cfg.Bind(c6, "CursedRequired", 1,
                 new ConfigDescription("How many cursed valuables must be extracted (never more than the map holds).", new AcceptableValueRange<int>(1, 5)));
+
+            const string c7 = "10. Safe Breaker";
+            SafeEnabled = cfg.Bind(c7, "Enabled", true,
+                "Crack a safe open. Only drawn when the Safe Cracking mod is installed and the level has a safe (host setting).");
+            SafeReward = cfg.Bind(c7, "RewardK", 4, new ConfigDescription("Reward in thousands of dollars ($K).", new AcceptableValueRange<int>(0, 50)));
+            SafeRequired = cfg.Bind(c7, "SafesRequired", 1,
+                new ConfigDescription("How many safes must be cracked (never more than the level holds).", new AcceptableValueRange<int>(1, 4)));
+
+            const string c8 = "11. Bait & Kill";
+            BaitEnabled = cfg.Bind(c8, "Enabled", true,
+                "Kill a monster while it is lured by a bait robot (or a few seconds after). Only drawn when the Monster Bait mod is installed (host setting).");
+            BaitReward = cfg.Bind(c8, "RewardK", 5, new ConfigDescription("Reward in thousands of dollars ($K).", new AcceptableValueRange<int>(0, 50)));
+            BaitKillsRequired = cfg.Bind(c8, "KillsRequired", 1,
+                new ConfigDescription("How many lured monsters must be killed.", new AcceptableValueRange<int>(1, 3)));
+            BaitNeedsOwnedBait = cfg.Bind(c8, "OnlyIfTeamOwnsBait", true,
+                "Only draw it when the team owns at least one bait robot (bought in the shop and not used up yet).");
 
             const string h = "7. HUD";
             HudVisible = cfg.Bind(h, "Visible", true, "Show the contract sheet at all.");
