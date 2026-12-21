@@ -21,6 +21,7 @@ namespace TaxmanContracts
             Log = Logger;
             Lang.Bind(Config, "1. General");
             ModConfig.Bind(Config);
+            Lang.LocalizeConfig(Config);
 
             _harmony = new Harmony(PluginInfo.Guid);
             Patches.Apply(_harmony);
