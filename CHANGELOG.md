@@ -3,6 +3,20 @@
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-21
+
+### Added
+- French translation. New `Language` setting (Auto, English, French) in "1. General": Auto follows the game's language. Local to each player and applied right away.
+- In French, the option names in REPOConfig and the option descriptions in the config file are translated too.
+- **Bait & Kill** contract: kill a monster while it is lured by a bait robot, or in the few seconds after. Only drawn when the [Monster Bait](https://thunderstore.io/c/repo/p/Sokenzane/MonsterBait/) mod is installed and the team owns a bait. Settings in "11. Bait & Kill" (Enabled, RewardK 5, KillsRequired 1, OnlyIfTeamOwnsBait).
+- `ContractsPerLevel` now goes up to 8.
+
+## [1.5.0] - 2026-12-21
+
+### Added
+- **Safe Breaker** contract: crack a safe open. Only drawn when the [Safe Cracking](https://thunderstore.io/c/repo/p/Sokenzane/SafeCracking/) mod is installed and the level has a safe. Settings in "10. Safe Breaker" (Enabled, RewardK 4, SafesRequired 1).
+- `ContractsPerLevel` now goes up to 7.
+
 ## [1.4.0] - 2026-12-20
 
 ### Changed

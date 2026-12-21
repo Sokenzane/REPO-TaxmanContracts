@@ -18,8 +18,10 @@ Works in solo and multiplayer. **Only the host needs the mod** for the contracts
 | **The Hunter** | Extract the orb a monster drops when it dies. | The level ends without one. | $3K |
 | **No Casualties** | Complete every extraction point without anyone dying. Paid the moment the last extraction point is done. | Any player dies, even if revived later. | $3K |
 | **Cursed Cargo** | Extract a cursed valuable. Only drawn when [Cursed Valuables](https://thunderstore.io/c/repo/p/Sokenzane/CursedValuables/) is installed too, and the level has at least one cursed valuable. | Every cursed valuable is broken or lost before enough are extracted. | $4K |
+| **Safe Breaker** | Crack a safe open. Only drawn when [Safe Cracking](https://thunderstore.io/c/repo/p/Sokenzane/SafeCracking/) is installed too, and the level has a safe. | The level ends before enough safes are cracked. | $4K |
+| **Bait & Kill** | Kill a monster while it is lured by a bait robot, or in the few seconds after. Only drawn when [Monster Bait](https://thunderstore.io/c/repo/p/Sokenzane/MonsterBait/) is installed too, and the team owns a bait. | The level ends before the kill. | $5K |
 
-By default, 3 of the available contracts (5, or 6 with Cursed Valuables) are drawn at random each level, and rewards grow by 10% for every level already cleared in the run. Contracts are not offered in the shop, the lobby, the arena or the tutorial.
+By default, 3 of the available contracts (5, plus Cursed Cargo with Cursed Valuables, Safe Breaker with Safe Cracking and Bait & Kill with Monster Bait) are drawn at random each level, and rewards grow by 10% for every level already cleared in the run. Contracts are not offered in the shop, the lobby, the arena or the tutorial.
 
 ## On screen
 
@@ -27,6 +29,10 @@ By default, 3 of the available contracts (5, or 6 with Cursed Valuables) are dra
 - Prefer it always on screen? Set `ShowWith = Always`. Press **F8** to turn the sheet off or on.
 - A **big announcement** pops up when the Taxman hands out the contracts and when one is completed or failed.
 - The Intact Delivery target carries a **pulsing golden light**, and the sheet tells you how far away it is.
+
+## Language
+
+The mod's texts come in English and French. Set `Language` in the "1. General" section of the config (or in REPOConfig): `Auto`, the default, follows the game's own language setting; `English` and `French` force one. It only changes your screen, so each player can pick their own, and it applies right away. In French, the option names in REPOConfig and the descriptions in the config file (what r2modman shows) are translated too; the keys in the file stay the same, so your settings carry over.
 
 ## Configuration
 
@@ -37,7 +43,7 @@ Contract rules (which contracts, how many, rewards, timers) are read **from the 
 | Section | Setting | Default | What it does |
 |---|---|---|---|
 | General | `Enabled` | `true` | Turns contracts on or off. |
-| General | `ContractsPerLevel` | `3` | Contracts offered per level (1 to 6). |
+| General | `ContractsPerLevel` | `3` | Contracts offered per level (1 to 8). |
 | General | `RewardBonusPerLevelPercent` | `10` | Reward increase per level already cleared. |
 | Each contract | `Enabled` | `true` | Removes the contract from the draw. |
 | Each contract | `RewardK` | 2 to 5 | Reward in thousands of dollars. |
@@ -48,6 +54,9 @@ Contract rules (which contracts, how many, rewards, timers) are read **from the 
 | All or Nothing | `RequiredPercent` | `100` | Lower it to allow a few losses. |
 | The Hunter | `OrbsRequired` | `1` | Monster orbs needed. |
 | Cursed Cargo | `CursedRequired` | `1` | Cursed valuables needed (never more than the map holds). |
+| Safe Breaker | `SafesRequired` | `1` | Safes to crack (never more than the level holds). |
+| Bait & Kill | `KillsRequired` | `1` | Lured monsters to kill. |
+| Bait & Kill | `OnlyIfTeamOwnsBait` | `true` | Only offer it when the team has a bait robot to use. |
 | HUD | `ShowWith` | `Map` | `Map`: the sheet only shows while the map is open. `Always`: it stays on screen. |
 | HUD | `Visible`, `ToggleKey` | `true`, `F8` | Turns the sheet on or off. |
 | HUD | `SheetAnchorX`, `SheetAnchorY`, `Scale` | `0.985`, `0.02`, `1` | Where and how big the sheet is (top right corner by default, clear of the upgrade list and the LEVEL number). |

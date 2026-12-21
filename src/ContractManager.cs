@@ -167,6 +167,8 @@ namespace TaxmanContracts
                 if (!ReadyToStart() && waited < 20f) return;
                 // With Cursed Valuables, wait (a little) for its curses so Cursed Cargo can be drawn.
                 if (ModConfig.CursedEnabled.Value && CursedLink.Active && CursedLink.CursedCount() < 0 && waited < 12f) return;
+                // Same for Safe Cracking: its safes are placed a few seconds into the level.
+                if (ModConfig.SafeEnabled.Value && SafeLink.Active && SafeLink.SafeCount() < 0 && waited < 12f) return;
                 StartSession();
                 return;
             }
@@ -233,6 +235,8 @@ namespace TaxmanContracts
             if (ModConfig.HunterEnabled.Value) candidates.Add(ContractType.TheHunter);
             if (ModConfig.NoDeathsEnabled.Value) candidates.Add(ContractType.NoCasualties);
             if (CursedCargoAvailable()) candidates.Add(ContractType.CursedCargo);
+            if (ModConfig.SafeEnabled.Value && SafeLink.Active && SafeLink.SafeCount() > 0) candidates.Add(ContractType.SafeBreaker);
+            if (BaitAndKillAvailable()) candidates.Add(ContractType.BaitAndKill);
 
             // Fisher-Yates shuffle, then keep the first N, shown in a stable order.
             for (int i = candidates.Count - 1; i > 0; i--)
@@ -240,7 +244,7 @@ namespace TaxmanContracts
                 int j = UnityEngine.Random.Range(0, i + 1);
                 (candidates[i], candidates[j]) = (candidates[j], candidates[i]);
             }
-            int count = _forceAllNextDraw ? candidates.Count : Mathf.Clamp(ModConfig.ContractsPerLevel.Value, 1, 6);
+            int count = _forceAllNextDraw ? candidates.Count : Mathf.Clamp(ModConfig.ContractsPerLevel.Value, 1, 8);
             _forceAllNextDraw = false;
             var picked = candidates.Take(count).OrderBy(t => (int)t).ToList();
 
@@ -304,12 +308,29 @@ namespace TaxmanContracts
                     c.RewardK = ModConfig.CursedReward.Value;
                     _cursedDoomedFor = 0f;
                     break;
+                case ContractType.SafeBreaker:
+                    c.BaseCount = Mathf.Max(0, SafeLink.OpenedCount());
+                    c.Goal = Mathf.Max(1, Mathf.Min(ModConfig.SafeRequired.Value, Mathf.Max(1, SafeLink.SafeCount() - c.BaseCount)));
+                    c.RewardK = ModConfig.SafeReward.Value;
+                    break;
+                case ContractType.BaitAndKill:
+                    c.BaseCount = BaitLink.LuredKills();
+                    c.Goal = Mathf.Max(1, ModConfig.BaitKillsRequired.Value);
+                    c.RewardK = ModConfig.BaitReward.Value;
+                    break;
             }
             c.RewardK = Mathf.RoundToInt(c.RewardK * multiplier);
             return c;
         }
 
         /// <summary>Cursed Cargo needs the Cursed Valuables mod, turned on, with at least one cursed valuable on the map.</summary>
+        /// <summary>Bait &amp; Kill needs the Monster Bait mod, turned on, and (by default) a bait owned by the team.</summary>
+        private static bool BaitAndKillAvailable()
+        {
+            if (!ModConfig.BaitEnabled.Value || !BaitLink.Active) return false;
+            return !ModConfig.BaitNeedsOwnedBait.Value || BaitLink.OwnedBaits() != 0;
+        }
+
         private static bool CursedCargoAvailable()
         {
             return ModConfig.CursedEnabled.Value && CursedLink.Active && CursedLink.CursedCount() > 0;
@@ -411,6 +432,22 @@ namespace TaxmanContracts
 
             var cursed = Find(ContractType.CursedCargo);
             if (cursed != null) TickCursedCargo(cursed);
+
+            var safe = Find(ContractType.SafeBreaker);
+            if (safe != null && safe.Status == ContractStatus.Active)
+            {
+                int cracked = Mathf.Max(0, SafeLink.OpenedCount() - safe.BaseCount);
+                if (safe.Progress != cracked) { safe.Progress = cracked; _dirty = true; }
+                if (cracked >= safe.Goal) Complete(safe);
+            }
+
+            var bait = Find(ContractType.BaitAndKill);
+            if (bait != null && bait.Status == ContractStatus.Active)
+            {
+                int kills = Mathf.Max(0, BaitLink.LuredKills() - bait.BaseCount);
+                if (bait.Progress != kills) { bait.Progress = kills; _dirty = true; }
+                if (kills >= bait.Goal) Complete(bait);
+            }
 
             // No Casualties is won as soon as every extraction point is done with nobody dead, so the
             // players see the check and the reward while still in the level. It used to be settled
@@ -644,19 +681,19 @@ namespace TaxmanContracts
         internal string DevComplete(ContractType t)
         {
             var c = DevGet(t);
-            if (c == null) return $"{ContractTexts.Title(t)} is not offered this level.";
-            if (c.Status != ContractStatus.Active) return $"{c.Title} is already {c.Status.ToString().ToLowerInvariant()}.";
+            if (c == null) return Lang.T($"{ContractTexts.Title(t)} is not offered this level.", $"{ContractTexts.Title(t)} n'est pas proposé dans ce niveau.");
+            if (c.Status != ContractStatus.Active) return Lang.T($"{c.Title} is already {ContractTexts.Status(c.Status)}.", $"{c.Title} est déjà {ContractTexts.Status(c.Status)}.");
             Complete(c);
-            return DevLog($"Completed {c.Title} (+${c.RewardK}K paid).");
+            return DevLog(Lang.T($"Completed {c.Title} (+${c.RewardK}K paid).", $"{c.Title} réussi (+${c.RewardK}K payés)."));
         }
 
         internal string DevFail(ContractType t)
         {
             var c = DevGet(t);
-            if (c == null) return $"{ContractTexts.Title(t)} is not offered this level.";
-            if (c.Status != ContractStatus.Active) return $"{c.Title} is already {c.Status.ToString().ToLowerInvariant()}.";
+            if (c == null) return Lang.T($"{ContractTexts.Title(t)} is not offered this level.", $"{ContractTexts.Title(t)} n'est pas proposé dans ce niveau.");
+            if (c.Status != ContractStatus.Active) return Lang.T($"{c.Title} is already {ContractTexts.Status(c.Status)}.", $"{c.Title} est déjà {ContractTexts.Status(c.Status)}.");
             Fail(c);
-            return DevLog($"Failed {c.Title}.");
+            return DevLog(Lang.T($"Failed {c.Title}.", $"{c.Title} échoué."));
         }
 
         /// <summary>Gives the contract again from scratch (or adds it if it was not offered).</summary>
@@ -673,11 +710,15 @@ namespace TaxmanContracts
             }
             var fresh = CreateContract(t);
             if (t == ContractType.IntactDelivery && _target == null)
-                return "No undamaged valuable left to mark.";
+                return Lang.T("No undamaged valuable left to mark.", "Plus aucun objet intact à marquer.");
             if (t == ContractType.CursedCargo && !CursedLink.Present)
-                return "Cursed Cargo needs the Cursed Valuables mod.";
+                return Lang.T("Cursed Cargo needs the Cursed Valuables mod.", "Cargaison maudite demande le mod Cursed Valuables.");
+            if (t == ContractType.BaitAndKill && !BaitLink.Active)
+                return Lang.T("Bait & Kill needs the Monster Bait mod.", "Appât mortel demande le mod Monster Bait.");
+            if (t == ContractType.SafeBreaker && SafeLink.SafeCount() <= 0)
+                return Lang.T("No safe in this level (spawn one with the Safe Cracking dev menu).", "Aucun coffre-fort dans ce niveau (fais-en apparaître un avec le menu dev de Safe Cracking).");
             if (t == ContractType.CursedCargo && CursedLink.CursedCount() <= 0)
-                return "No cursed valuable on the map (curse one with the Cursed Valuables dev menu).";
+                return Lang.T("No cursed valuable on the map (curse one with the Cursed Valuables dev menu).", "Aucun objet maudit sur la carte (maudis-en un avec le menu dev de Cursed Valuables).");
             if (i >= 0) _contracts[i] = fresh;
             else
             {
@@ -685,41 +726,51 @@ namespace TaxmanContracts
                 _contracts.Sort((a, b) => ((int)a.Type).CompareTo((int)b.Type));
             }
             _dirty = true;
-            return DevLog(i >= 0 ? $"Reset {fresh.Title}." : $"Added {fresh.Title}.");
+            return DevLog(i >= 0 ? Lang.T($"Reset {fresh.Title}.", $"{fresh.Title} remis à zéro.") : Lang.T($"Added {fresh.Title}.", $"{fresh.Title} ajouté."));
         }
 
         /// <summary>Throws away this level's contracts and draws new ones right away.</summary>
         internal string DevRedraw(bool allFive)
         {
-            if (!IsHost() || !InLevel()) return "Only the host can do this, in a level.";
+            if (!IsHost() || !InLevel()) return Lang.T("Only the host can do this, in a level.", "Seul l'hôte peut faire ça, dans un niveau.");
             var round = _sessionRound;
             ResetSession();
             _sessionRound = round ?? RoundDirector.instance;
             _sessionSeenAt = -100f;
             _forceAllNextDraw = allFive;
             TargetHalo.Clear();
-            return DevLog(allFive ? "Redrawing with every available contract." : "Redrawing the contracts.");
+            return DevLog(allFive ? Lang.T("Redrawing with every available contract.", "Nouveau tirage avec tous les contrats disponibles.") : Lang.T("Redrawing the contracts.", "Nouveau tirage des contrats."));
         }
 
         internal IEnumerable<string> DevDebugLines()
         {
             if (!IsHost()) yield break;
-            yield return $"Session: {(_sessionStarted ? (_sessionEnded ? "settled" : "running") : "waiting")}, level id {_levelId}";
-            yield return $"Valuables: {_tracked.Count} tracked, {_extracted} extracted, {_lost} lost, {_pending.Count} in extractor";
-            yield return $"Monster orbs extracted: {_orbsExtracted}";
-            yield return !CursedLink.Present ? "Cursed Valuables: not installed"
-                : !CursedLink.Active ? "Cursed Valuables: turned off"
-                : $"Cursed Valuables: {Math.Max(0, CursedLink.CursedCount())} cursed on the map, {_cursedExtracted} extracted";
+            yield return Lang.French
+                ? $"Session : {(_sessionStarted ? (_sessionEnded ? "réglée" : "en cours") : "en attente")}, niveau n° {_levelId}"
+                : $"Session: {(_sessionStarted ? (_sessionEnded ? "settled" : "running") : "waiting")}, level id {_levelId}";
+            yield return Lang.T($"Valuables: {_tracked.Count} tracked, {_extracted} extracted, {_lost} lost, {_pending.Count} in extractor", $"Objets : {_tracked.Count} suivis, {_extracted} extraits, {_lost} perdus, {_pending.Count} dans l'extracteur");
+            yield return Lang.T($"Monster orbs extracted: {_orbsExtracted}", $"Orbes de monstre extraits : {_orbsExtracted}");
+            yield return !CursedLink.Present ? Lang.T("Cursed Valuables: not installed", "Cursed Valuables : pas installé")
+                : !CursedLink.Active ? Lang.T("Cursed Valuables: turned off", "Cursed Valuables : désactivé")
+                : Lang.T($"Cursed Valuables: {Math.Max(0, CursedLink.CursedCount())} cursed on the map, {_cursedExtracted} extracted", $"Cursed Valuables : {Math.Max(0, CursedLink.CursedCount())} maudit(s) sur la carte, {_cursedExtracted} extrait(s)");
+            yield return !SafeLink.Present ? Lang.T("Safe Cracking: not installed", "Safe Cracking : pas installé")
+                : !SafeLink.Active ? Lang.T("Safe Cracking: turned off", "Safe Cracking : désactivé")
+                : Lang.T($"Safe Cracking: {Math.Max(0, SafeLink.SafeCount())} safe(s), {SafeLink.OpenedCount()} cracked", $"Safe Cracking : {Math.Max(0, SafeLink.SafeCount())} coffre(s), {SafeLink.OpenedCount()} ouvert(s)");
+            yield return !BaitLink.Present ? Lang.T("Monster Bait: not installed", "Monster Bait : pas installé")
+                : !BaitLink.Active ? Lang.T("Monster Bait: turned off", "Monster Bait : désactivé")
+                : Lang.T($"Monster Bait: {BaitLink.OwnedBaits()} owned, {BaitLink.LuredKills()} lured kill(s) this level", $"Monster Bait : {BaitLink.OwnedBaits()} possédé(s), {BaitLink.LuredKills()} monstre(s) appâté(s) tué(s) ce niveau");
             if (_target != null)
-                yield return $"Target: {_targetName}  ${Mathf.RoundToInt(_target.dollarValueCurrent)} / ${Mathf.RoundToInt(_target.dollarValueOriginal)}";
+                yield return $"{Lang.T("Target", "Cible")} : {_targetName}  ${Mathf.RoundToInt(_target.dollarValueCurrent)} / ${Mathf.RoundToInt(_target.dollarValueOriginal)}";
             else if (_targetId != 0)
-                yield return "Target: gone";
-            yield return $"Radio: monster close {(_debugDanger ? "YES" : "no")}, someone talking {(_debugTalking ? "YES" : "no")}, silence {_silence:0.0}s";
+                yield return Lang.T("Target: gone", "Cible : disparue");
+            yield return Lang.French
+                ? $"Radio : monstre proche {(_debugDanger ? "OUI" : "non")}, quelqu'un parle {(_debugTalking ? "OUI" : "non")}, silence {_silence:0.0} s"
+                : $"Radio: monster close {(_debugDanger ? "YES" : "no")}, someone talking {(_debugTalking ? "YES" : "no")}, silence {_silence:0.0}s";
             int alive = 0, dead = 0;
             if (GameDirector.instance != null)
                 foreach (var p in GameDirector.instance.PlayerList)
                     if (p != null) { if (p.deadSet) dead++; else alive++; }
-            yield return $"Players: {alive} alive, {dead} dead";
+            yield return Lang.T($"Players: {alive} alive, {dead} dead", $"Joueurs : {alive} en vie, {dead} mort(s)");
         }
 
         private static string DevLog(string msg)
@@ -759,7 +810,7 @@ namespace TaxmanContracts
             {
                 int active = s.Contracts.Count(c => c.Status == ContractStatus.Active);
                 if (active > 0)
-                    Announce($"THE TAXMAN HAS {active} CONTRACT{(active > 1 ? "S" : "")} FOR YOU", "{$$}", new Color(1f, 0.82f, 0.25f));
+                    Announce(Lang.T($"THE TAXMAN HAS {active} CONTRACT{(active > 1 ? "S" : "")} FOR YOU", $"LE TAXMAN A {active} CONTRAT{(active > 1 ? "S" : "")} POUR VOUS"), "{$$}", new Color(1f, 0.82f, 0.25f));
             }
             else
             {
@@ -769,12 +820,12 @@ namespace TaxmanContracts
                     if (old == null || old.Status == c.Status || old.Status != ContractStatus.Active) continue;
                     if (c.Status == ContractStatus.Completed)
                     {
-                        Announce($"CONTRACT COMPLETE: {c.Title.ToUpperInvariant()}  +${c.RewardK}K", "{$$}", new Color(0.35f, 1f, 0.45f));
+                        Announce(Lang.T($"CONTRACT COMPLETE: {c.Title.ToUpperInvariant()}  +${c.RewardK}K", $"CONTRAT RÉUSSI : {c.Title.ToUpperInvariant()}  +${c.RewardK}K"), "{$$}", new Color(0.35f, 1f, 0.45f));
                         try { if (CurrencyUI.instance != null) CurrencyUI.instance.FetchCurrency(); } catch { /* cosmetic only */ }
                     }
                     else if (c.Status == ContractStatus.Failed)
                     {
-                        Announce($"CONTRACT FAILED: {c.Title.ToUpperInvariant()}", "{X}", new Color(1f, 0.3f, 0.25f));
+                        Announce(Lang.T($"CONTRACT FAILED: {c.Title.ToUpperInvariant()}", $"CONTRAT ÉCHOUÉ : {c.Title.ToUpperInvariant()}"), "{X}", new Color(1f, 0.3f, 0.25f));
                     }
                 }
             }

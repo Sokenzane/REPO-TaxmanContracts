@@ -14,10 +14,22 @@ namespace TaxmanContracts
         private static readonly ContractType[] Types =
         {
             ContractType.IntactDelivery, ContractType.RadioSilence, ContractType.AllOrNothing,
-            ContractType.TheHunter, ContractType.NoCasualties, ContractType.CursedCargo,
+            ContractType.TheHunter, ContractType.NoCasualties, ContractType.CursedCargo, ContractType.SafeBreaker,
+            ContractType.BaitAndKill,
         };
 
-        private static readonly string[] Actions =
+        private static string[] Actions => Lang.French ? ActionsFr : ActionsEn;
+
+        private static readonly string[] ActionsFr =
+        {
+            "Réussir (paie la prime)",
+            "Échouer",
+            "Redonner à zéro",
+            "Refaire le tirage des contrats",
+            "Refaire le tirage avec tous les contrats",
+        };
+
+        private static readonly string[] ActionsEn =
         {
             "Complete (pays the reward)",
             "Fail",
@@ -79,7 +91,7 @@ namespace TaxmanContracts
             }
             catch (Exception e)
             {
-                SetStatus("Error: " + e.Message);
+                SetStatus(Lang.T("Error: ", "Erreur : ") + e.Message);
                 Plugin.Log.LogError($"Dev menu: {e}");
             }
 
@@ -96,8 +108,8 @@ namespace TaxmanContracts
         {
             var cm = ContractManager.Instance;
             if (cm == null) return;
-            if (!ContractManager.IsHost()) { SetStatus("Only the host can use the dev menu."); return; }
-            if (!cm.DevCanAct) { SetStatus("Wait for the level's contracts to be handed out."); return; }
+            if (!ContractManager.IsHost()) { SetStatus(Lang.T("Only the host can use the dev menu.", "Seul l'hôte peut utiliser le menu dev.")); return; }
+            if (!cm.DevCanAct) { SetStatus(Lang.T("Wait for the level's contracts to be handed out.", "Attends que les contrats du niveau soient distribués.")); return; }
 
             var type = Types[_contract];
             switch (_action)
@@ -124,19 +136,19 @@ namespace TaxmanContracts
 
             var cm = ContractManager.Instance;
             var lines = new List<(string text, GUIStyle style)>();
-            lines.Add(("TAXMAN CONTRACTS  -  DEV MENU", _title));
+            lines.Add((Lang.T("TAXMAN CONTRACTS  -  DEV MENU", "TAXMAN CONTRACTS  -  MENU DEV"), _title));
 
             if (!ContractManager.IsHost())
             {
-                lines.Add(("<color=#FF9C8A>Host only: the contracts are run by the host.</color>", _text));
+                lines.Add((Lang.T("<color=#FF9C8A>Host only: the contracts are run by the host.</color>", "<color=#FF9C8A>Hôte seulement : les contrats sont gérés par l'hôte.</color>"), _text));
             }
             else
             {
                 var type = Types[_contract];
                 var c = cm != null ? cm.DevGet(type) : null;
-                string state = c == null ? "<color=#9A9A9A>not offered</color>"
+                string state = c == null ? Lang.T("<color=#9A9A9A>not offered</color>", "<color=#9A9A9A>non proposé</color>")
                     : $"{StatusColor(c.Status)}  {c.Progress}/{c.Goal}  ${c.RewardK}K";
-                lines.Add(($"Contract:  <b>[ {ContractTexts.Title(type)} ]</b>  (Left/Right)   {state}", _text));
+                lines.Add((Lang.T($"Contract:  <b>[ {ContractTexts.Title(type)} ]</b>  (Left/Right)   {state}", $"Contrat :  <b>[ {ContractTexts.Title(type)} ]</b>  (Gauche/Droite)   {state}"), _text));
                 lines.Add(("", _text));
                 for (int i = 0; i < Actions.Length; i++)
                 {
@@ -146,7 +158,7 @@ namespace TaxmanContracts
                 }
                 lines.Add(("", _text));
                 if (cm != null && !cm.DevCanAct)
-                    lines.Add(("<color=#FF9C8A>Contracts not active right now (not in a level, or level settled).</color>", _text));
+                    lines.Add((Lang.T("<color=#FF9C8A>Contracts not active right now (not in a level, or level settled).</color>", "<color=#FF9C8A>Contrats inactifs pour l'instant (hors niveau, ou niveau réglé).</color>"), _text));
                 if (_statusTimer > 0f && !string.IsNullOrEmpty(_status))
                     lines.Add(($"<color=#7CFF8A>{_status}</color>", _text));
                 if (cm != null)
@@ -154,7 +166,7 @@ namespace TaxmanContracts
                         lines.Add(($"<color=#BFD8FF>{l}</color>", _text));
             }
             lines.Add(("", _text));
-            lines.Add(($"<color=#9A9A9A>Up/Down: action   Left/Right: contract   Enter run   {ModConfig.DevMenuKey.Value} close</color>", _text));
+            lines.Add((Lang.T($"<color=#9A9A9A>Up/Down: action   Left/Right: contract   Enter run   {ModConfig.DevMenuKey.Value} close</color>", $"<color=#9A9A9A>Haut/Bas : action   Gauche/Droite : contrat   Entrée : lancer   {ModConfig.DevMenuKey.Value} : fermer</color>"), _text));
 
             float s = Screen.height / 1080f;
             float lineH = _text.fontSize * 1.4f;
@@ -173,9 +185,9 @@ namespace TaxmanContracts
 
         private static string StatusColor(ContractStatus st) => st switch
         {
-            ContractStatus.Completed => "<color=#7CFF8A>completed</color>",
-            ContractStatus.Failed => "<color=#FF6A5C>failed</color>",
-            _ => "<color=#FFFFFF>active</color>",
+            ContractStatus.Completed => $"<color=#7CFF8A>{ContractTexts.Status(st)}</color>",
+            ContractStatus.Failed => $"<color=#FF6A5C>{ContractTexts.Status(st)}</color>",
+            _ => $"<color=#FFFFFF>{ContractTexts.Status(st)}</color>",
         };
 
         private void BuildStyles()
