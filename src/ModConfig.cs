@@ -35,6 +35,8 @@ namespace TaxmanContracts
         public static ConfigEntry<bool> CursedEnabled;
         public static ConfigEntry<int> CursedReward;
         public static ConfigEntry<int> CursedRequired;
+        public static ConfigEntry<bool> JackpotEnabled;
+        public static ConfigEntry<int> JackpotReward;
         public static ConfigEntry<bool> VendingEnabled;
         public static ConfigEntry<int> VendingRequired, VendingReward;
         public static ConfigEntry<bool> SafeEnabled;
@@ -129,6 +131,11 @@ namespace TaxmanContracts
             VendingReward = cfg.Bind(c9, "RewardK", 4, new ConfigDescription("Reward in thousands of dollars ($K).", new AcceptableValueRange<int>(0, 50)));
             VendingRequired = cfg.Bind(c9, "PurchasesRequired", 3,
                 new ConfigDescription("Products to buy as a team this level.", new AcceptableValueRange<int>(3, 30)));
+
+            const string c10 = "13. Jackpot";
+            JackpotEnabled = cfg.Bind(c10, "Enabled", true,
+                "Land on Resurrection in Death Lottery. Requires spins left and excludes No Casualties (host setting).");
+            JackpotReward = cfg.Bind(c10, "RewardK", 10, new ConfigDescription("Reward in thousands of dollars ($K).", new AcceptableValueRange<int>(0, 50)));
 
             const string h = "7. HUD";
             HudVisible = cfg.Bind(h, "Visible", true, "Show the contract sheet at all.");

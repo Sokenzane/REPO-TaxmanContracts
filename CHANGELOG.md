@@ -1,9 +1,16 @@
 # Changelog
 
-[1.7.1](#171---2026-12-22) · [1.7.0](#170---2026-12-22) · [1.6.0](#160---2026-12-21) · [1.5.0](#150---2026-12-21) · [1.4.0](#140---2026-12-20) · [1.3.2](#132---2026-12-18) · [1.3.1](#131---2026-12-16) · [1.3.0](#130---2026-12-15) · [1.2.0](#120---2026-12-15) · [1.1.0](#110---2026-12-15) · [1.0.0](#100---2026-12-15)
+[1.8.0](#180---2026-12-22) · [1.7.1](#171---2026-12-22) · [1.7.0](#170---2026-12-22) · [1.6.0](#160---2026-12-21) · [1.5.0](#150---2026-12-21) · [1.4.0](#140---2026-12-20) · [1.3.2](#132---2026-12-18) · [1.3.1](#131---2026-12-16) · [1.3.0](#130---2026-12-15) · [1.2.0](#120---2026-12-15) · [1.1.0](#110---2026-12-15) · [1.0.0](#100---2026-12-15)
 
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
+
+## [1.8.0] - 2026-12-22
+
+### Added
+- Jackpot pays $10K by default when a Death Lottery spin lands on Resurrection. The wheel must be enabled with a Resurrection wedge and a spin left at the draw. Test spins do not count.
+- Jackpot and No Casualties never share a sheet. The test menu shows spins left, jackpots and eligibility. Section 13 controls the offer and reward.
+- F8 now shows a short message saying whether the contract sheet is hidden or shown, and which key brings it back.
 
 ## [1.7.1] - 2026-12-22
 

@@ -9,6 +9,7 @@ namespace TaxmanContracts
     [BepInDependency(CursedLink.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(BaitLink.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(VendingLink.Guid, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(LotteryLink.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
         internal static Plugin Instance { get; private set; }
@@ -44,6 +45,6 @@ namespace TaxmanContracts
     {
         public const string Guid = "Sokenzane.TaxmanContracts";
         public const string Name = "Taxman Contracts";
-        public const string Version = "1.7.1";
+        public const string Version = "1.8.0";
     }
 }

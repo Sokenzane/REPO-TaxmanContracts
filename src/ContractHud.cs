@@ -42,6 +42,11 @@ namespace TaxmanContracts
         private bool _want;
         private float _shown; // 0 = hidden, 1 = fully slid in
 
+        private const float NoticeSeconds = 3.5f;
+        private float _noticeUntil = -1f;
+        private GUIStyle _notice;
+        private int _noticeBuiltForHeight = -1;
+
         /// <summary>True while the local player holds the map tool up.</summary>
         internal static bool MapOpen()
         {
@@ -60,7 +65,10 @@ namespace TaxmanContracts
                 }
                 var kb = Keyboard.current;
                 if (kb != null && kb[_toggleKey].wasPressedThisFrame)
+                {
                     ModConfig.HudVisible.Value = !ModConfig.HudVisible.Value;
+                    _noticeUntil = Time.unscaledTime + NoticeSeconds;
+                }
             }
             catch
             {
@@ -96,6 +104,7 @@ namespace TaxmanContracts
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint) return;
+            DrawNotice();
             if (_shown <= 0.001f) return;
 
             var cm = ContractManager.Instance;
@@ -140,6 +149,43 @@ namespace TaxmanContracts
                 GUI.matrix = oldMatrix;
                 GUI.color = oldColor;
             }
+        }
+
+        /// <summary>
+        /// A short slip of paper after the toggle key is pressed: the choice is saved between games,
+        /// so an accidental press must not hide the sheet without a word.
+        /// </summary>
+        private void DrawNotice()
+        {
+            float left = _noticeUntil - Time.unscaledTime;
+            if (left <= 0f) return;
+
+            float s = Screen.height / 1080f;
+            if (_notice == null || _noticeBuiltForHeight != Screen.height)
+            {
+                LoadFonts();
+                _notice = Style(_typewriter, Mathf.Max(10, Mathf.RoundToInt(20f * s)), FontStyle.Bold, TextAnchor.MiddleCenter);
+                _noticeBuiltForHeight = Screen.height;
+            }
+            if (_paper == null) _paper = MakePaper();
+
+            string key = ModConfig.HudToggleKey.Value;
+            string msg = !ModConfig.HudVisible.Value
+                ? Lang.T($"Contracts hidden. Press {key} to show them.", $"Contrats masqués. {key} pour les afficher.")
+                : ModConfig.ShowAlways()
+                    ? Lang.T("Contracts shown.", "Contrats affichés.")
+                    : Lang.T("Contracts shown. Open the map to see them.", "Contrats affichés. Ouvre la carte pour les voir.");
+
+            var oldColor = GUI.color;
+            float alpha = Mathf.Clamp01(left / 0.4f);
+            float w = _notice.CalcSize(new GUIContent(msg)).x + 48f * s;
+            float h = 46f * s;
+            var r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.78f, w, h);
+            Fill(new Rect(r.x + 5f * s, r.y + 6f * s, w, h), new Color(0f, 0f, 0f, 0.45f), alpha);
+            GUI.color = new Color(1f, 1f, 1f, alpha);
+            GUI.DrawTexture(r, _paper);
+            Text(r, msg, _notice, Ink, alpha);
+            GUI.color = oldColor;
         }
 
         private void DrawSheet(ContractManager cm, Net.Snapshot view, Rect r, float s, float pad, float headerH, float rowH,

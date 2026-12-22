@@ -170,6 +170,7 @@ namespace TaxmanContracts
                 // Same for Safe Cracking: its safes are placed a few seconds into the level.
                 if (ModConfig.SafeEnabled.Value && SafeLink.Active && SafeLink.SafeCount() < 0 && waited < 12f) return;
                 if (ModConfig.VendingEnabled.Value && VendingLink.Active && VendingLink.MachineCount() < 0 && waited < 12f) return;
+                if (ModConfig.JackpotEnabled.Value && LotteryLink.Active && LotteryLink.SpinsLeft() < 0 && waited < 12f) return;
                 StartSession();
                 return;
             }
@@ -239,6 +240,7 @@ namespace TaxmanContracts
             if (ModConfig.SafeEnabled.Value && SafeLink.Active && SafeLink.SafeCount() > 0) candidates.Add(ContractType.SafeBreaker);
             if (ModConfig.VendingEnabled.Value && VendingAvailable()) candidates.Add(ContractType.VendingSpree);
             if (BaitAndKillAvailable()) candidates.Add(ContractType.BaitAndKill);
+            if (ModConfig.JackpotEnabled.Value && LotteryLink.Available()) candidates.Add(ContractType.Jackpot);
 
             // Fisher-Yates shuffle, then keep the first N, shown in a stable order.
             for (int i = candidates.Count - 1; i > 0; i--)
@@ -246,6 +248,10 @@ namespace TaxmanContracts
                 int j = UnityEngine.Random.Range(0, i + 1);
                 (candidates[i], candidates[j]) = (candidates[j], candidates[i]);
             }
+            // Keep the first of the mutually exclusive pair, then fill every remaining slot.
+            int jackpotIndex = candidates.IndexOf(ContractType.Jackpot);
+            int safeIndex = candidates.IndexOf(ContractType.NoCasualties);
+            if (jackpotIndex >= 0 && safeIndex >= 0) candidates.RemoveAt(Math.Max(jackpotIndex, safeIndex));
             int count = _forceAllNextDraw ? candidates.Count : Mathf.Clamp(ModConfig.ContractsPerLevel.Value, 1, 9);
             _forceAllNextDraw = false;
             var picked = candidates.Take(count).OrderBy(t => (int)t).ToList();
@@ -314,6 +320,11 @@ namespace TaxmanContracts
                     c.BaseCount = Mathf.Max(0, SafeLink.OpenedCount());
                     c.Goal = Mathf.Max(1, Mathf.Min(ModConfig.SafeRequired.Value, Mathf.Max(1, SafeLink.SafeCount() - c.BaseCount)));
                     c.RewardK = ModConfig.SafeReward.Value;
+                    break;
+                case ContractType.Jackpot:
+                    c.BaseCount = LotteryLink.JackpotCount();
+                    c.Goal = 1;
+                    c.RewardK = ModConfig.JackpotReward.Value;
                     break;
                 case ContractType.VendingSpree:
                     c.BaseCount = VendingLink.PurchaseCount();
@@ -470,6 +481,14 @@ namespace TaxmanContracts
                 int cracked = Mathf.Max(0, SafeLink.OpenedCount() - safe.BaseCount);
                 if (safe.Progress != cracked) { safe.Progress = cracked; _dirty = true; }
                 if (cracked >= safe.Goal) Complete(safe);
+            }
+
+            // The final spin is reserved before it lands. Zero remaining spins cannot settle a loss.
+            var jackpot = Find(ContractType.Jackpot);
+            if (jackpot != null && LotteryLink.JackpotCount() > jackpot.BaseCount)
+            {
+                jackpot.Progress = 1;
+                Complete(jackpot);
             }
 
             var spree = Find(ContractType.VendingSpree);
@@ -738,6 +757,11 @@ namespace TaxmanContracts
         /// <summary>Gives the contract again from scratch (or adds it if it was not offered).</summary>
         internal string DevReset(ContractType t)
         {
+            if ((t == ContractType.Jackpot && DevGet(ContractType.NoCasualties) != null) ||
+                (t == ContractType.NoCasualties && DevGet(ContractType.Jackpot) != null))
+                return Lang.T("Jackpot and No Casualties cannot share a sheet.", "Jackpot et Zéro victime sont incompatibles.");
+            if (t == ContractType.Jackpot && !LotteryLink.Available())
+                return Lang.T("Jackpot needs Death Lottery, Resurrection and a spin left.", "Jackpot nécessite Death Lottery, Résurrection et un tour disponible.");
             int i = _contracts.FindIndex(c => c.Type == t);
             if (t == ContractType.IntactDelivery)
             {
@@ -800,6 +824,10 @@ namespace TaxmanContracts
             yield return !VendingLink.Present ? Lang.T("Vending Machines: not installed", "Vending Machines : pas installé")
                 : !VendingLink.Active ? Lang.T("Vending Machines: turned off", "Vending Machines : désactivé")
                 : Lang.T($"Vending Machines: {VendingLink.MachineCount()} machines, {VendingLink.StockCount()} in stock, {VendingLink.PurchaseCount()} bought", $"Distributeurs : {VendingLink.MachineCount()}, stock : {VendingLink.StockCount()}, achats : {VendingLink.PurchaseCount()}");
+            yield return !LotteryLink.Present ? Lang.T("Death Lottery: not installed", "Death Lottery : pas installé")
+                : !LotteryLink.Active ? Lang.T("Death Lottery: turned off", "Death Lottery : désactivé")
+                : Lang.T($"Death Lottery: {LotteryLink.SpinsLeft()} spins left, {LotteryLink.JackpotCount()} jackpots, eligible {LotteryLink.Available()}",
+                    $"Death Lottery : {LotteryLink.SpinsLeft()} tours restants, {LotteryLink.JackpotCount()} jackpots, tirage possible {(LotteryLink.Available() ? "oui" : "non")}");
             yield return !BaitLink.Present ? Lang.T("Monster Bait: not installed", "Monster Bait : pas installé")
                 : !BaitLink.Active ? Lang.T("Monster Bait: turned off", "Monster Bait : désactivé")
                 : Lang.T($"Monster Bait: {BaitLink.OwnedBaits()} owned, {BaitLink.LuredKills()} lured kill(s) this level", $"Monster Bait : {BaitLink.OwnedBaits()} possédé(s), {BaitLink.LuredKills()} monstre(s) appâté(s) tué(s) ce niveau");
