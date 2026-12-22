@@ -169,6 +169,7 @@ namespace TaxmanContracts
                 if (ModConfig.CursedEnabled.Value && CursedLink.Active && CursedLink.CursedCount() < 0 && waited < 12f) return;
                 // Same for Safe Cracking: its safes are placed a few seconds into the level.
                 if (ModConfig.SafeEnabled.Value && SafeLink.Active && SafeLink.SafeCount() < 0 && waited < 12f) return;
+                if (ModConfig.VendingEnabled.Value && VendingLink.Active && VendingLink.MachineCount() < 0 && waited < 12f) return;
                 StartSession();
                 return;
             }
@@ -236,6 +237,7 @@ namespace TaxmanContracts
             if (ModConfig.NoDeathsEnabled.Value) candidates.Add(ContractType.NoCasualties);
             if (CursedCargoAvailable()) candidates.Add(ContractType.CursedCargo);
             if (ModConfig.SafeEnabled.Value && SafeLink.Active && SafeLink.SafeCount() > 0) candidates.Add(ContractType.SafeBreaker);
+            if (ModConfig.VendingEnabled.Value && VendingAvailable()) candidates.Add(ContractType.VendingSpree);
             if (BaitAndKillAvailable()) candidates.Add(ContractType.BaitAndKill);
 
             // Fisher-Yates shuffle, then keep the first N, shown in a stable order.
@@ -244,7 +246,7 @@ namespace TaxmanContracts
                 int j = UnityEngine.Random.Range(0, i + 1);
                 (candidates[i], candidates[j]) = (candidates[j], candidates[i]);
             }
-            int count = _forceAllNextDraw ? candidates.Count : Mathf.Clamp(ModConfig.ContractsPerLevel.Value, 1, 8);
+            int count = _forceAllNextDraw ? candidates.Count : Mathf.Clamp(ModConfig.ContractsPerLevel.Value, 1, 9);
             _forceAllNextDraw = false;
             var picked = candidates.Take(count).OrderBy(t => (int)t).ToList();
 
@@ -285,7 +287,7 @@ namespace TaxmanContracts
                     // Counts from now on: valuables already extracted or lost are not counted again.
                     c.BaseCount = _extracted;
                     c.BaseLost = _lost;
-                    int remaining = Mathf.Max(0, _tracked.Count - _extracted - _lost);
+                    int remaining = _tracked.Values.Count(t => !t.Done);
                     c.Pool = remaining;
                     c.Goal = Mathf.Max(1, Mathf.CeilToInt(remaining * ModConfig.AllRequiredPercent.Value / 100f));
                     c.RewardK = ModConfig.AllReward.Value;
@@ -313,6 +315,11 @@ namespace TaxmanContracts
                     c.Goal = Mathf.Max(1, Mathf.Min(ModConfig.SafeRequired.Value, Mathf.Max(1, SafeLink.SafeCount() - c.BaseCount)));
                     c.RewardK = ModConfig.SafeReward.Value;
                     break;
+                case ContractType.VendingSpree:
+                    c.BaseCount = VendingLink.PurchaseCount();
+                    c.Goal = ModConfig.VendingRequired.Value;
+                    c.RewardK = ModConfig.VendingReward.Value;
+                    break;
                 case ContractType.BaitAndKill:
                     c.BaseCount = BaitLink.LuredKills();
                     c.Goal = Mathf.Max(1, ModConfig.BaitKillsRequired.Value);
@@ -335,6 +342,9 @@ namespace TaxmanContracts
         {
             return ModConfig.CursedEnabled.Value && CursedLink.Active && CursedLink.CursedCount() > 0;
         }
+
+        private static bool VendingAvailable() => VendingLink.Active && VendingLink.MachineCount() > 0
+            && VendingLink.StockCount() >= ModConfig.VendingRequired.Value;
 
         private void PickTarget()
         {
@@ -397,6 +407,27 @@ namespace TaxmanContracts
                     var t = kv.Value;
                     if (t.Done || t.Obj != null || _pending.ContainsKey(kv.Key)) continue;
                     t.Done = true;
+                    if (VendingLink.WasSpent(kv.Key))
+                    {
+                        // A payment is neither a loss nor an extraction. Only real
+                        // extractions can pay the team or advance Cursed Cargo.
+                        var delivery = Find(ContractType.AllOrNothing);
+                        if (delivery != null)
+                        {
+                            delivery.Pool = Mathf.Max(0, delivery.Pool - 1);
+                            delivery.Goal = Mathf.Max(1, Mathf.CeilToInt(delivery.Pool * ModConfig.AllRequiredPercent.Value / 100f));
+                        }
+                        if (kv.Key == _targetId && Find(ContractType.IntactDelivery) != null)
+                        {
+                            _target = null;
+                            _targetId = _targetViewId = 0;
+                            _targetName = "";
+                            TargetHalo.Clear();
+                            PickTarget();
+                        }
+                        _dirty = true;
+                        continue;
+                    }
                     _lost++;
                     if (kv.Key == _targetId) Fail(Find(ContractType.IntactDelivery));
                 }
@@ -439,6 +470,14 @@ namespace TaxmanContracts
                 int cracked = Mathf.Max(0, SafeLink.OpenedCount() - safe.BaseCount);
                 if (safe.Progress != cracked) { safe.Progress = cracked; _dirty = true; }
                 if (cracked >= safe.Goal) Complete(safe);
+            }
+
+            var spree = Find(ContractType.VendingSpree);
+            if (spree != null)
+            {
+                int bought = Mathf.Max(0, VendingLink.PurchaseCount() - spree.BaseCount);
+                if (spree.Progress != bought) { spree.Progress = bought; _dirty = true; }
+                if (bought >= spree.Goal) Complete(spree);
             }
 
             var bait = Find(ContractType.BaitAndKill);
@@ -715,6 +754,8 @@ namespace TaxmanContracts
                 return Lang.T("Cursed Cargo needs the Cursed Valuables mod.", "Cargaison maudite demande le mod Cursed Valuables.");
             if (t == ContractType.BaitAndKill && !BaitLink.Active)
                 return Lang.T("Bait & Kill needs the Monster Bait mod.", "Appât mortel demande le mod Monster Bait.");
+            if (t == ContractType.VendingSpree && !VendingAvailable())
+                return Lang.T("Vending Spree needs Vending Machines and enough stock.", "Frénésie d’achats nécessite Vending Machines et un stock suffisant.");
             if (t == ContractType.SafeBreaker && SafeLink.SafeCount() <= 0)
                 return Lang.T("No safe in this level (spawn one with the Safe Cracking dev menu).", "Aucun coffre-fort dans ce niveau (fais-en apparaître un avec le menu dev de Safe Cracking).");
             if (t == ContractType.CursedCargo && CursedLink.CursedCount() <= 0)
@@ -756,6 +797,9 @@ namespace TaxmanContracts
             yield return !SafeLink.Present ? Lang.T("Safe Cracking: not installed", "Safe Cracking : pas installé")
                 : !SafeLink.Active ? Lang.T("Safe Cracking: turned off", "Safe Cracking : désactivé")
                 : Lang.T($"Safe Cracking: {Math.Max(0, SafeLink.SafeCount())} safe(s), {SafeLink.OpenedCount()} cracked", $"Safe Cracking : {Math.Max(0, SafeLink.SafeCount())} coffre(s), {SafeLink.OpenedCount()} ouvert(s)");
+            yield return !VendingLink.Present ? Lang.T("Vending Machines: not installed", "Vending Machines : pas installé")
+                : !VendingLink.Active ? Lang.T("Vending Machines: turned off", "Vending Machines : désactivé")
+                : Lang.T($"Vending Machines: {VendingLink.MachineCount()} machines, {VendingLink.StockCount()} in stock, {VendingLink.PurchaseCount()} bought", $"Distributeurs : {VendingLink.MachineCount()}, stock : {VendingLink.StockCount()}, achats : {VendingLink.PurchaseCount()}");
             yield return !BaitLink.Present ? Lang.T("Monster Bait: not installed", "Monster Bait : pas installé")
                 : !BaitLink.Active ? Lang.T("Monster Bait: turned off", "Monster Bait : désactivé")
                 : Lang.T($"Monster Bait: {BaitLink.OwnedBaits()} owned, {BaitLink.LuredKills()} lured kill(s) this level", $"Monster Bait : {BaitLink.OwnedBaits()} possédé(s), {BaitLink.LuredKills()} monstre(s) appâté(s) tué(s) ce niveau");

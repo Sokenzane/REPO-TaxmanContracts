@@ -15,7 +15,7 @@ namespace TaxmanContracts
         {
             ContractType.IntactDelivery, ContractType.RadioSilence, ContractType.AllOrNothing,
             ContractType.TheHunter, ContractType.NoCasualties, ContractType.CursedCargo, ContractType.SafeBreaker,
-            ContractType.BaitAndKill,
+            ContractType.BaitAndKill, ContractType.VendingSpree,
         };
 
         private static string[] Actions => Lang.French ? ActionsFr : ActionsEn;
@@ -53,11 +53,6 @@ namespace TaxmanContracts
         private Key _key = Key.F6;
         private string _keyRaw;
 
-        private GUIStyle _text;
-        private GUIStyle _title;
-        private Texture2D _bg;
-        private int _builtFor = -1;
-
         private void Awake() => Instance = this;
 
         private void Update()
@@ -87,7 +82,11 @@ namespace TaxmanContracts
                 if (kb.downArrowKey.wasPressedThisFrame) _action = (_action + 1) % Actions.Length;
                 if (kb.leftArrowKey.wasPressedThisFrame) _contract = (_contract + Types.Length - 1) % Types.Length;
                 if (kb.rightArrowKey.wasPressedThisFrame) _contract = (_contract + 1) % Types.Length;
-                if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) Run();
+                if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)
+                {
+                    if (ContractManager.IsHost()) DevPanel.Remember("Taxman Contracts", Actions[_action] + (_action <= 2 ? "  " + ContractTexts.Title(Types[_contract]) : ""));
+                    Run();
+                }
             }
             catch (Exception e)
             {
@@ -128,83 +127,32 @@ namespace TaxmanContracts
             _statusTimer = 6f;
         }
 
+        private static readonly Color Accent = new Color(1f, .82f, .25f);
+
         private void OnGUI()
         {
-            if (!_open || !ModConfig.DevMenuEnabled.Value) return;
-            if (Event.current.type != EventType.Repaint) return;
-            BuildStyles();
+            if (!_open || !ModConfig.DevMenuEnabled.Value || Event.current.type != EventType.Repaint) return;
 
             var cm = ContractManager.Instance;
-            var lines = new List<(string text, GUIStyle style)>();
-            lines.Add((Lang.T("TAXMAN CONTRACTS  -  DEV MENU", "TAXMAN CONTRACTS  -  MENU DEV"), _title));
-
-            if (!ContractManager.IsHost())
-            {
-                lines.Add((Lang.T("<color=#FF9C8A>Host only: the contracts are run by the host.</color>", "<color=#FF9C8A>Hôte seulement : les contrats sont gérés par l'hôte.</color>"), _text));
-            }
-            else
+            bool host = ContractManager.IsHost();
+            var header = new List<DevPanel.Row>();
+            var rows = new List<DevPanel.Row>();
+            if (host)
             {
                 var type = Types[_contract];
                 var c = cm != null ? cm.DevGet(type) : null;
-                string state = c == null ? Lang.T("<color=#9A9A9A>not offered</color>", "<color=#9A9A9A>non proposé</color>")
-                    : $"{StatusColor(c.Status)}  {c.Progress}/{c.Goal}  ${c.RewardK}K";
-                lines.Add((Lang.T($"Contract:  <b>[ {ContractTexts.Title(type)} ]</b>  (Left/Right)   {state}", $"Contrat :  <b>[ {ContractTexts.Title(type)} ]</b>  (Gauche/Droite)   {state}"), _text));
-                lines.Add(("", _text));
-                for (int i = 0; i < Actions.Length; i++)
-                {
-                    bool sel = i == _action;
-                    string label = i <= 2 ? Actions[i] : $"<color=#C9C9C9>{Actions[i]}</color>";
-                    lines.Add((sel ? $"<color=#FFD24A>> {label}</color>" : $"   {label}", _text));
-                }
-                lines.Add(("", _text));
-                if (cm != null && !cm.DevCanAct)
-                    lines.Add((Lang.T("<color=#FF9C8A>Contracts not active right now (not in a level, or level settled).</color>", "<color=#FF9C8A>Contrats inactifs pour l'instant (hors niveau, ou niveau réglé).</color>"), _text));
-                if (_statusTimer > 0f && !string.IsNullOrEmpty(_status))
-                    lines.Add(($"<color=#7CFF8A>{_status}</color>", _text));
-                if (cm != null)
-                    foreach (var l in cm.DevDebugLines())
-                        lines.Add(($"<color=#BFD8FF>{l}</color>", _text));
+                header.Add(DevPanel.Row.Choice(Lang.T("Contract", "Contrat"), ContractTexts.Title(type)));
+                header.Add(DevPanel.Row.Text(Lang.T("State", "État"), c == null ? Lang.T("not offered", "non proposé")
+                    : $"{ContractTexts.Status(c.Status)}   {c.Progress}/{c.Goal}   ${c.RewardK}K"));
+                foreach (var a in Actions) rows.Add(a);
             }
-            lines.Add(("", _text));
-            lines.Add((Lang.T($"<color=#9A9A9A>Up/Down: action   Left/Right: contract   Enter run   {ModConfig.DevMenuKey.Value} close</color>", $"<color=#9A9A9A>Haut/Bas : action   Gauche/Droite : contrat   Entrée : lancer   {ModConfig.DevMenuKey.Value} : fermer</color>"), _text));
 
-            float s = Screen.height / 1080f;
-            float lineH = _text.fontSize * 1.4f;
-            float width = 560f * s;
-            float height = 20f * s + lines.Count * lineH + 8f * s;
-            var rect = new Rect(20f * s, Screen.height * 0.18f, width, height);
-            GUI.DrawTexture(rect, _bg);
-
-            float y = rect.y + 10f * s;
-            foreach (var (text, style) in lines)
-            {
-                GUI.Label(new Rect(rect.x + 12f * s, y, width - 24f * s, lineH * 1.2f), text, style);
-                y += lineH;
-            }
-        }
-
-        private static string StatusColor(ContractStatus st) => st switch
-        {
-            ContractStatus.Completed => $"<color=#7CFF8A>{ContractTexts.Status(st)}</color>",
-            ContractStatus.Failed => $"<color=#FF6A5C>{ContractTexts.Status(st)}</color>",
-            _ => $"<color=#FFFFFF>{ContractTexts.Status(st)}</color>",
-        };
-
-        private void BuildStyles()
-        {
-            if (_text != null && _builtFor == Screen.height) return;
-            _builtFor = Screen.height;
-            float s = Screen.height / 1080f;
-            _text = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(15 * s), richText = true, wordWrap = false, clipping = TextClipping.Clip };
-            _text.normal.textColor = Color.white;
-            _title = new GUIStyle(_text) { fontSize = Mathf.RoundToInt(18 * s), fontStyle = FontStyle.Bold };
-            _title.normal.textColor = new Color(1f, 0.82f, 0.25f);
-            if (_bg == null)
-            {
-                _bg = new Texture2D(1, 1) { hideFlags = HideFlags.HideAndDontSave };
-                _bg.SetPixel(0, 0, new Color(0.04f, 0.04f, 0.08f, 0.82f));
-                _bg.Apply();
-            }
+            string warning = !host ? Lang.T("Host only: the contracts are run by the host.", "Hôte seulement : les contrats sont gérés par l'hôte.")
+                : cm != null && !cm.DevCanAct ? Lang.T("Contracts not active right now (not in a level, or level settled).", "Contrats inactifs pour l'instant (hors niveau, ou niveau réglé).") : null;
+            string key = ModConfig.DevMenuKey.Value;
+            DevPanel.Draw("Taxman Contracts", Accent, header, rows, _action, warning, _statusTimer > 0f ? _status : null,
+                host && cm != null ? cm.DevDebugLines() : null,
+                Lang.T($"Up/Down: choose   Left/Right: contract   Enter: run   {key}: close", $"Haut/Bas : choisir   Gauche/Droite : contrat   Entrée : lancer   {key} : fermer"));
         }
     }
 }

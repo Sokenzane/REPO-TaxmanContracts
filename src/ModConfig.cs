@@ -35,6 +35,8 @@ namespace TaxmanContracts
         public static ConfigEntry<bool> CursedEnabled;
         public static ConfigEntry<int> CursedReward;
         public static ConfigEntry<int> CursedRequired;
+        public static ConfigEntry<bool> VendingEnabled;
+        public static ConfigEntry<int> VendingRequired, VendingReward;
         public static ConfigEntry<bool> SafeEnabled;
         public static ConfigEntry<int> SafeReward;
         public static ConfigEntry<int> SafeRequired;
@@ -64,7 +66,7 @@ namespace TaxmanContracts
             const string g = "1. General";
             Enabled = cfg.Bind(g, "Enabled", true, "Turn the Taxman's contracts on or off (host setting).");
             ContractsPerLevel = cfg.Bind(g, "ContractsPerLevel", 3,
-                new ConfigDescription("How many contracts are offered each level (host setting).", new AcceptableValueRange<int>(1, 8)));
+                new ConfigDescription("How many contracts are offered each level (host setting).", new AcceptableValueRange<int>(1, 9)));
             RewardBonusPerLevelPercent = cfg.Bind(g, "RewardBonusPerLevelPercent", 10,
                 new ConfigDescription("Rewards grow by this percentage for every level already completed in the run (host setting).", new AcceptableValueRange<int>(0, 100)));
 
@@ -120,6 +122,13 @@ namespace TaxmanContracts
                 new ConfigDescription("How many lured monsters must be killed.", new AcceptableValueRange<int>(1, 3)));
             BaitNeedsOwnedBait = cfg.Bind(c8, "OnlyIfTeamOwnsBait", true,
                 "Only draw it when the team owns at least one bait robot (bought in the shop and not used up yet).");
+
+            const string c9 = "12. Vending Spree";
+            VendingEnabled = cfg.Bind(c9, "Enabled", true,
+                "Buy products in one level. Requires Vending Machines and enough stock (host setting).");
+            VendingReward = cfg.Bind(c9, "RewardK", 4, new ConfigDescription("Reward in thousands of dollars ($K).", new AcceptableValueRange<int>(0, 50)));
+            VendingRequired = cfg.Bind(c9, "PurchasesRequired", 3,
+                new ConfigDescription("Products to buy as a team this level.", new AcceptableValueRange<int>(3, 30)));
 
             const string h = "7. HUD";
             HudVisible = cfg.Bind(h, "Visible", true, "Show the contract sheet at all.");

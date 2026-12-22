@@ -10,6 +10,7 @@ namespace TaxmanContracts
         CursedCargo = 5, // only with the Cursed Valuables mod
         SafeBreaker = 6, // only with the Safe Cracking mod
         BaitAndKill = 7, // only with the Monster Bait mod
+        VendingSpree = 8, // only with Vending Machines
     }
 
     internal enum ContractStatus
@@ -48,6 +49,7 @@ namespace TaxmanContracts
             ContractType.NoCasualties => Lang.T("No Casualties", "Zéro victime"),
             ContractType.CursedCargo => Lang.T("Cursed Cargo", "Cargaison maudite"),
             ContractType.SafeBreaker => Lang.T("Safe Breaker", "Perceur de coffres"),
+            ContractType.VendingSpree => Lang.T("Vending Spree", "Frénésie d’achats"),
             ContractType.BaitAndKill => Lang.T("Bait & Kill", "Appât mortel"),
             _ => t.ToString(),
         };
@@ -79,6 +81,8 @@ namespace TaxmanContracts
                     return c.Goal > 1 ? Lang.T($"Extract cursed valuables ({c.Progress}/{c.Goal})", $"Extraire des objets maudits ({c.Progress}/{c.Goal})") : Lang.T("Extract a cursed valuable", "Extraire un objet maudit");
                 case ContractType.SafeBreaker:
                     return c.Goal > 1 ? Lang.T($"Crack safes ({c.Progress}/{c.Goal})", $"Ouvrir des coffres-forts ({c.Progress}/{c.Goal})") : Lang.T("Crack a safe", "Ouvrir un coffre-fort");
+                case ContractType.VendingSpree:
+                    return Lang.T($"Buy products ({c.Progress}/{c.Goal})", $"Acheter des produits ({c.Progress}/{c.Goal})");
                 case ContractType.BaitAndKill:
                     return c.Goal > 1 ? Lang.T($"Kill monsters lured by a bait ({c.Progress}/{c.Goal})", $"Tuer des monstres attirés par un appât ({c.Progress}/{c.Goal})") : Lang.T("Kill a monster lured by a bait", "Tuer un monstre attiré par un appât");
                 default:

@@ -4,6 +4,8 @@
 
 # Taxman Contracts
 
+[Contracts](#the-contracts) · [On screen](#on-screen) · [Language](#language) · [Configuration](#configuration) · [Test menu](#developer--test-menu) · [Compatibility](#compatibility) · [Limits](#known-limits) · [Feedback](#feedback) · [AI disclosure](#ai-disclosure) · [Source and license](#source-and-license)
+
 The Taxman has side jobs for you. Every level, he hands your team a few optional **contracts**. Fulfil them and he pays a cash bonus straight into the run's money. Fail them and you simply miss out on the bonus.
 
 Works in solo and multiplayer. **Only the host needs the mod** for the contracts to work; players who also install it get the contract sheet on their map and the announcements.
@@ -20,8 +22,11 @@ Works in solo and multiplayer. **Only the host needs the mod** for the contracts
 | **Cursed Cargo** | Extract a cursed valuable. Only drawn when [Cursed Valuables](https://thunderstore.io/c/repo/p/Sokenzane/CursedValuables/) is installed too, and the level has at least one cursed valuable. | Every cursed valuable is broken or lost before enough are extracted. | $4K |
 | **Safe Breaker** | Crack a safe open. Only drawn when [Safe Cracking](https://thunderstore.io/c/repo/p/Sokenzane/SafeCracking/) is installed too, and the level has a safe. | The level ends before enough safes are cracked. | $4K |
 | **Bait & Kill** | Kill a monster while it is lured by a bait robot, or in the few seconds after. Only drawn when [Monster Bait](https://thunderstore.io/c/repo/p/Sokenzane/MonsterBait/) is installed too, and the team owns a bait. | The level ends before the kill. | $5K |
+| **Vending Spree** | Buy three products as a team in the same level. Only offered when [Vending Machines](https://thunderstore.io/c/repo/p/Sokenzane/VendingMachines/) is enabled and the machines have enough products in stock. | The level ends before the team buys enough products. | $4K |
 
-By default, 3 of the available contracts (5, plus Cursed Cargo with Cursed Valuables, Safe Breaker with Safe Cracking and Bait & Kill with Monster Bait) are drawn at random each level, and rewards grow by 10% for every level already cleared in the run. Contracts are not offered in the shop, the lobby, the arena or the tutorial.
+Paying with loot does not count as breaking or extracting it. All or Nothing adjusts its target. If you spend the marked valuable, Intact Delivery moves the mark to another undamaged valuable when one is available. You still need a real extraction to get paid.
+
+By default, the Taxman draws 3 of up to 9 available contracts each level. Rewards grow by 10% for every level already cleared in the run. Contracts are not offered in the shop, the lobby, the arena or the tutorial.
 
 ## On screen
 
@@ -43,7 +48,7 @@ Contract rules (which contracts, how many, rewards, timers) are read **from the 
 | Section | Setting | Default | What it does |
 |---|---|---|---|
 | General | `Enabled` | `true` | Turns contracts on or off. |
-| General | `ContractsPerLevel` | `3` | Contracts offered per level (1 to 8). |
+| General | `ContractsPerLevel` | `3` | Contracts offered per level (1 to 9). |
 | General | `RewardBonusPerLevelPercent` | `10` | Reward increase per level already cleared. |
 | Each contract | `Enabled` | `true` | Removes the contract from the draw. |
 | Each contract | `RewardK` | 2 to 5 | Reward in thousands of dollars. |
@@ -55,6 +60,7 @@ Contract rules (which contracts, how many, rewards, timers) are read **from the 
 | The Hunter | `OrbsRequired` | `1` | Monster orbs needed. |
 | Cursed Cargo | `CursedRequired` | `1` | Cursed valuables needed (never more than the map holds). |
 | Safe Breaker | `SafesRequired` | `1` | Safes to crack (never more than the level holds). |
+| Vending Spree | `PurchasesRequired` | `3` | Products the team must buy. The contract needs at least this much stock at the draw. |
 | Bait & Kill | `KillsRequired` | `1` | Lured monsters to kill. |
 | Bait & Kill | `OnlyIfTeamOwnsBait` | `true` | Only offer it when the team has a bait robot to use. |
 | HUD | `ShowWith` | `Map` | `Map`: the sheet only shows while the map is open. `Always`: it stays on screen. |
@@ -83,7 +89,7 @@ Then, as the host, in a level:
 | Redraw this level's contracts | Throws away this level's contracts and draws new ones. |
 | Redraw with every available contract | Same, with every contract that can be drawn at once. |
 
-The menu also shows live debug info: valuables tracked, extracted, lost and in the extractor, monster orbs extracted, cursed valuables left and extracted, the marked valuable's value, whether a monster is close and someone is talking, the silence timer, and players alive or dead. Every action is written to `BepInEx/LogOutput.log` with a `[Dev]` tag.
+The menu also shows live debug info: valuables tracked, extracted, lost and in the extractor, monster orbs extracted, cursed valuables left and extracted, the marked valuable's value, whether a monster is close and someone is talking, the silence timer, machines, remaining stock, purchases, and players alive or dead. Every action is written to `BepInEx/LogOutput.log` with a `[Dev]` tag.
 
 Clients see the menu too, but only the host can use it. The menu is driven by the keyboard so it never takes the mouse away from the game.
 
@@ -119,7 +125,7 @@ Found a bug or have an idea for a new contract? Contact Sokenzane, and attach yo
 
 ## AI disclosure
 
-This mod was made with the help of generative AI. The code, the icon and this README were made with **Claude**, Anthropic's AI model, following Sokenzane's ideas and direction. Sokenzane designed the mod and decides what goes into each release.
+This mod was made with the help of generative AI. The code, the icon and this README were made with **Claude**, Anthropic's AI model, following Sokenzane's ideas and direction. The Vending Spree integration and its texts were made with OpenAI GPT-6.3 Astra. Sokenzane designed the mod and decides what goes into each release.
 
 ## Source and license
 

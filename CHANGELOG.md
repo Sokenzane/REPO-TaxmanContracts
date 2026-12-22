@@ -1,7 +1,26 @@
 # Changelog
 
+[1.7.1](#171---2026-12-22) · [1.7.0](#170---2026-12-22) · [1.6.0](#160---2026-12-21) · [1.5.0](#150---2026-12-21) · [1.4.0](#140---2026-12-20) · [1.3.2](#132---2026-12-18) · [1.3.1](#131---2026-12-16) · [1.3.0](#130---2026-12-15) · [1.2.0](#120---2026-12-15) · [1.1.0](#110---2026-12-15) · [1.0.0](#100---2026-12-15)
+
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
+
+## [1.7.1] - 2026-12-22
+
+### Added
+- The test menu lists the last commands used, across all the Sokenzane test menus.
+
+### Changed
+- The test menu has the same look as the other Sokenzane mods: same place, same layout, only the accent colour changes. Values and ON / OFF states line up on the right, and the panel scales with the screen height.
+
+## [1.7.0] - 2026-12-22
+
+### Added
+- **Vending Spree** pays $4K for buying three products as a team in one level. The draw requires [Vending Machines](https://thunderstore.io/c/repo/p/Sokenzane/VendingMachines/) and sufficient stock. Configure Enabled, RewardK and PurchasesRequired in “12. Vending Spree”.
+- Added English and French progress, stock and purchase counts in the test menu. ContractsPerLevel now goes up to 9.
+
+### Changed
+- Spending a valuable at a vending machine no longer counts as losing it. All or Nothing adjusts the number required, and Intact Delivery marks another undamaged valuable if possible.
 
 ## [1.6.0] - 2026-12-21
 
