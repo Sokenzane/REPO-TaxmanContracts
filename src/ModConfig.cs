@@ -9,6 +9,8 @@ namespace TaxmanContracts
         public static ConfigEntry<bool> Enabled;
         public static ConfigEntry<int> ContractsPerLevel;
         public static ConfigEntry<int> RewardBonusPerLevelPercent;
+        public static ConfigEntry<int> MaxModContracts;
+        public static ConfigEntry<int> ModContractChance;
 
         // Per contract
         public static ConfigEntry<bool> IntactEnabled;
@@ -37,6 +39,7 @@ namespace TaxmanContracts
         public static ConfigEntry<int> CursedRequired;
         public static ConfigEntry<bool> JackpotEnabled;
         public static ConfigEntry<int> JackpotReward;
+        public static ConfigEntry<int> JackpotChance;
         public static ConfigEntry<bool> VendingEnabled;
         public static ConfigEntry<int> VendingRequired, VendingReward;
         public static ConfigEntry<bool> SafeEnabled;
@@ -71,6 +74,11 @@ namespace TaxmanContracts
                 new ConfigDescription("How many contracts are offered each level (host setting).", new AcceptableValueRange<int>(1, 9)));
             RewardBonusPerLevelPercent = cfg.Bind(g, "RewardBonusPerLevelPercent", 10,
                 new ConfigDescription("Rewards grow by this percentage for every level already completed in the run (host setting).", new AcceptableValueRange<int>(0, 100)));
+
+            MaxModContracts = cfg.Bind(g, "MaxModContracts", 1,
+                new ConfigDescription("Most contracts from other Sokenzane mods on one sheet, Jackpot included. 0 = never (host setting).", new AcceptableValueRange<int>(0, 5)));
+            ModContractChance = cfg.Bind(g, "ModContractChancePercent", 50,
+                new ConfigDescription("Chance that a level offers a contract from another Sokenzane mod. Rolled once for each contract MaxModContracts allows. Jackpot has its own chance (host setting).", new AcceptableValueRange<int>(0, 100)));
 
             const string c1 = "2. Intact Delivery";
             IntactEnabled = cfg.Bind(c1, "Enabled", true, "Extract one marked valuable without it losing any value.");
@@ -135,7 +143,14 @@ namespace TaxmanContracts
             const string c10 = "13. Jackpot";
             JackpotEnabled = cfg.Bind(c10, "Enabled", true,
                 "Land on Resurrection in Death Lottery. Requires spins left and excludes No Casualties (host setting).");
-            JackpotReward = cfg.Bind(c10, "RewardK", 10, new ConfigDescription("Reward in thousands of dollars ($K).", new AcceptableValueRange<int>(0, 50)));
+            JackpotChance = cfg.Bind(c10, "ChancePercent", 5,
+                new ConfigDescription("Chance that Jackpot is offered in a level where it can be played (host setting).", new AcceptableValueRange<int>(0, 100)));
+            JackpotReward = cfg.Bind(c10, "JackpotRewardK", 25, new ConfigDescription("Reward in thousands of dollars ($K).", new AcceptableValueRange<int>(0, 50)));
+            // 1.8.0 saved the reward as RewardK, 10 by default. Drop that default, keep a value the player chose.
+            var oldReward = cfg.Bind(c10, "RewardK", 10, new ConfigDescription("Replaced by JackpotRewardK.", new AcceptableValueRange<int>(0, 50)));
+            if (oldReward.Value != 10) JackpotReward.Value = oldReward.Value;
+            cfg.Remove(oldReward.Definition);
+            cfg.Save();
 
             const string h = "7. HUD";
             HudVisible = cfg.Bind(h, "Visible", true, "Show the contract sheet at all.");

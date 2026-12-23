@@ -242,19 +242,11 @@ namespace TaxmanContracts
             if (BaitAndKillAvailable()) candidates.Add(ContractType.BaitAndKill);
             if (ModConfig.JackpotEnabled.Value && LotteryLink.Available()) candidates.Add(ContractType.Jackpot);
 
-            // Fisher-Yates shuffle, then keep the first N, shown in a stable order.
-            for (int i = candidates.Count - 1; i > 0; i--)
-            {
-                int j = UnityEngine.Random.Range(0, i + 1);
-                (candidates[i], candidates[j]) = (candidates[j], candidates[i]);
-            }
-            // Keep the first of the mutually exclusive pair, then fill every remaining slot.
-            int jackpotIndex = candidates.IndexOf(ContractType.Jackpot);
-            int safeIndex = candidates.IndexOf(ContractType.NoCasualties);
-            if (jackpotIndex >= 0 && safeIndex >= 0) candidates.RemoveAt(Math.Max(jackpotIndex, safeIndex));
-            int count = _forceAllNextDraw ? candidates.Count : Mathf.Clamp(ModConfig.ContractsPerLevel.Value, 1, 9);
+            var picked = _forceAllNextDraw
+                ? ContractDraw.All(candidates, UnityEngine.Random.Range)
+                : ContractDraw.Pick(candidates, ModConfig.ContractsPerLevel.Value, ModConfig.MaxModContracts.Value,
+                    ModConfig.ModContractChance.Value, ModConfig.JackpotChance.Value, UnityEngine.Random.Range);
             _forceAllNextDraw = false;
-            var picked = candidates.Take(count).OrderBy(t => (int)t).ToList();
 
             foreach (var type in picked)
                 _contracts.Add(CreateContract(type));
