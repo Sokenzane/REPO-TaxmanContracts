@@ -4,13 +4,16 @@
 
 # Taxman Contracts
 
-[Contracts](#the-contracts) · [On screen](#on-screen) · [Language](#language) · [Configuration](#configuration) · [Test menu](#developer--test-menu) · [Compatibility](#compatibility) · [Limits](#known-limits) · [Feedback](#feedback) · [AI disclosure](#ai-disclosure) · [Source and license](#source-and-license)
-
 The Taxman has side jobs for you. Every level, he hands your team a few optional **contracts**. Fulfil them and he pays a cash bonus straight into the run's money. Fail them and you simply miss out on the bonus.
 
 Works in solo and multiplayer. **Only the host needs the mod** for the contracts to work; players who also install it get the contract sheet on their map and the announcements.
 
 ## The contracts
+
+By default, the Taxman draws 3 contracts each level out of 10 possible jobs, worth $2K to $10K each. One asks for a marked valuable without a scratch, another for 60 seconds of silence near a monster. Five of them only show up when the matching Sokenzane mod is installed.
+
+<details>
+<summary>The 10 contracts: objectives, failures and rewards</summary>
 
 | Contract | Objective | Fails when | Default reward |
 |---|---|---|---|
@@ -25,26 +28,43 @@ Works in solo and multiplayer. **Only the host needs the mod** for the contracts
 | **Jackpot** | Land on **Resurrection** on a real [Death Lottery](https://thunderstore.io/c/repo/p/Sokenzane/DeathLottery/) spin. Offered only when the wheel is enabled, Resurrection is on it and a spin is available. | The level ends without that result. | $10K |
 | **Vending Spree** | Buy three products as a team in the same level. Only offered when [Vending Machines](https://thunderstore.io/c/repo/p/Sokenzane/VendingMachines/) is enabled and the machines have enough products in stock. | The level ends before the team buys enough products. | $4K |
 
+</details>
+
+<details>
+<summary>How contracts are drawn and paid</summary>
+
 Paying with loot does not count as breaking or extracting it. All or Nothing adjusts its target. If you spend the marked valuable, Intact Delivery moves the mark to another undamaged valuable when one is available. You still need a real extraction to get paid.
 
 By default, the Taxman draws 3 contracts each level. There are 10 possible jobs. **Jackpot** and **No Casualties** never appear together, so a sheet can hold up to 9. Everyone needs Death Lottery to play the wheel. Test spins and direct effects do not count. Rewards grow by 10% for every level already cleared in the run. Contracts are not offered in the shop, the lobby, the arena or the tutorial.
 
+</details>
+
 ## On screen
+
+Hold up your **map (Tab)** to read the contract sheet: each job, its progress and its reward. Press **F8** to turn the sheet off or on.
+
+<details>
+<summary>The sheet, the announcements and the golden light</summary>
 
 - Hold up your **map (Tab)** and a **contract sheet** slides in next to it: an old tax form from the Taxman listing each contract, its progress and its reward. Completed contracts get a green **PAID** stamp, failed ones are crossed out and stamped **VOID**, and the footer adds up what was paid and what is still on offer. The sheet stays out of the way the rest of the time.
 - Prefer it always on screen? Set `ShowWith = Always`. Press **F8** to turn the sheet off or on. A short message confirms it, and the choice is kept for your next games.
 - A **big announcement** pops up when the Taxman hands out the contracts and when one is completed or failed.
 - The Intact Delivery target carries a **pulsing golden light**, and the sheet tells you how far away it is.
 
-## Language
+</details>
 
-The mod's texts come in English and French. Set `Language` in the "1. General" section of the config (or in REPOConfig): `Auto`, the default, follows the game's own language setting; `English` and `French` force one. It only changes your screen, so each player can pick their own, and it applies right away. In French, the option names in REPOConfig and the descriptions in the config file (what r2modman shows) are translated too; the keys in the file stay the same, so your settings carry over.
+## Installation
+
+Use a mod manager (r2modman, Thunderstore Mod Manager): it also installs BepInEx. By hand, copy `TaxmanContracts.dll` into `BepInEx/plugins/`.
 
 ## Configuration
 
 All settings live in `BepInEx/config/Sokenzane.TaxmanContracts.cfg`. With [REPOConfig](https://thunderstore.io/c/repo/p/nickklmao/REPOConfig/) installed you can change them from the in-game menu.
 
 Contract rules (which contracts, how many, rewards, timers) are read **from the host**. HUD settings are personal.
+
+<details>
+<summary>All settings</summary>
 
 | Section | Setting | Default | What it does |
 |---|---|---|---|
@@ -74,7 +94,17 @@ Contract rules (which contracts, how many, rewards, timers) are read **from the 
 
 Keys are picked from a list (F1-F12, Insert, Home, numpad...), so REPOConfig shows them as a selector. The sheet key (`ToggleKey`, F8) and the dev menu key are separate.
 
-## Developer / test menu
+</details>
+
+<details>
+<summary>Language: English and French</summary>
+
+The mod's texts come in English and French. Set `Language` in the "1. General" section of the config (or in REPOConfig): `Auto`, the default, follows the game's own language setting; `English` and `French` force one. It only changes your screen, so each player can pick their own, and it applies right away. In French, the option names in REPOConfig and the descriptions in the config file (what r2modman shows) are translated too; the keys in the file stay the same, so your settings carry over.
+
+</details>
+
+<details>
+<summary>Developer / test menu (off by default)</summary>
 
 For mod testers and server hosts who want to try every contract quickly. It is **off by default**: set `DevMenuEnabled = true` in the `8. Developer` section of the config (or in REPOConfig).
 
@@ -95,9 +125,14 @@ The menu also shows live debug info: valuables tracked, extracted, lost and in t
 
 Clients see the menu too, but only the host can use it. The menu is driven by the keyboard so it never takes the mouse away from the game.
 
+</details>
+
 ## Compatibility
 
 Taxman Contracts only **reads** the game: it adds no items, no enemies and no levels, and none of its patches can block another mod.
+
+<details>
+<summary>Mods reviewed one by one</summary>
 
 Reviewed against the code of these mods, with the fixes needed already in place:
 
@@ -116,10 +151,15 @@ Expected to work, by design, but not reviewed one by one:
 
 Networking uses its own Photon event (code 156) with a tagged payload, so a collision with another mod would be ignored rather than crash.
 
-## Known limits
+</details>
+
+<details>
+<summary>Known limits</summary>
 
 - Players without the mod do not see the contract sheet, but they still earn the rewards.
 - If the host leaves mid-level, that level's contracts are lost (the game ends the session anyway).
+
+</details>
 
 ## Feedback
 
