@@ -41,6 +41,8 @@ The project references the game DLLs in `H:\Games\Steam\steamapps\common\REPO\RE
 - **Host only decides.** `ContractManager` runs the rules on the host (or in solo). When a level is generated it waits ~4 s
   so every valuable has its price, snapshots the valuables on the map, draws N contracts and picks the Intact Delivery target
   among the more valuable half.
+- **Draw.** `ContractDraw` rolls Jackpot first (`ChancePercent`), then each remaining mod place (`MaxModContracts`,
+  `ModContractChancePercent`), and fills the sheet with the standard contracts. The test menu's full redraw skips the rolls.
 - **Extraction tracking.** A prefix on `ExtractionPoint.DestroyAllPhysObjectsInHaulList` (and `DestroyTheFirstPhysObjectsInHaulList`)
   records what the extractor is about to consume. An object only counts as extracted once it is actually destroyed, so a mod that
   cancels the extraction does not create false successes. A tracked valuable that disappears without being extracted is "lost".

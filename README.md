@@ -25,7 +25,7 @@ By default, the Taxman draws 3 contracts each level out of 10 possible jobs, wor
 | **Cursed Cargo** | Extract a cursed valuable. Only drawn when [Cursed Valuables](https://thunderstore.io/c/repo/p/Sokenzane/CursedValuables/) is installed too, and the level has at least one cursed valuable. | Every cursed valuable is broken or lost before enough are extracted. | $4K |
 | **Safe Breaker** | Crack a safe open. Only drawn when [Safe Cracking](https://thunderstore.io/c/repo/p/Sokenzane/SafeCracking/) is installed too, and the level has a safe. | The level ends before enough safes are cracked. | $4K |
 | **Bait & Kill** | Kill a monster while it is lured by a bait robot, or in the few seconds after. Only drawn when [Monster Bait](https://thunderstore.io/c/repo/p/Sokenzane/MonsterBait/) is installed too, and the team owns a bait. | The level ends before the kill. | $5K |
-| **Jackpot** | Land on **Resurrection** on a real [Death Lottery](https://thunderstore.io/c/repo/p/Sokenzane/DeathLottery/) spin. Offered only when the wheel is enabled, Resurrection is on it and a spin is available. | The level ends without that result. | $10K |
+| **Jackpot** | Land on **Resurrection** on a real [Death Lottery](https://thunderstore.io/c/repo/p/Sokenzane/DeathLottery/) spin. Offered only when the wheel is enabled, Resurrection is on it and a spin is available. | The level ends without that result. | $25K |
 | **Vending Spree** | Buy three products as a team in the same level. Only offered when [Vending Machines](https://thunderstore.io/c/repo/p/Sokenzane/VendingMachines/) is enabled and the machines have enough products in stock. | The level ends before the team buys enough products. | $4K |
 
 </details>
@@ -35,7 +35,7 @@ By default, the Taxman draws 3 contracts each level out of 10 possible jobs, wor
 
 Paying with loot does not count as breaking or extracting it. All or Nothing adjusts its target. If you spend the marked valuable, Intact Delivery moves the mark to another undamaged valuable when one is available. You still need a real extraction to get paid.
 
-By default, the Taxman draws 3 contracts each level. There are 10 possible jobs. **Jackpot** and **No Casualties** never appear together, so a sheet can hold up to 9. Everyone needs Death Lottery to play the wheel. Test spins and direct effects do not count. Rewards grow by 10% for every level already cleared in the run. Contracts are not offered in the shop, the lobby, the arena or the tutorial.
+By default, the Taxman draws 3 contracts each level. There are 10 possible jobs. Five of them come from other Sokenzane mods: a sheet holds one of those at most, in about half of the levels. **Jackpot** is the rare one, offered in 5% of the levels where it can be played. You can change all of this in the settings. **Jackpot** and **No Casualties** never appear together. Everyone needs Death Lottery to play the wheel. Test spins and direct effects do not count. Rewards grow by 10% for every level already cleared in the run. Contracts are not offered in the shop, the lobby, the arena or the tutorial.
 
 </details>
 
@@ -71,8 +71,10 @@ Contract rules (which contracts, how many, rewards, timers) are read **from the 
 | General | `Enabled` | `true` | Turns contracts on or off. |
 | General | `ContractsPerLevel` | `3` | Contracts offered per level (1 to 9). |
 | General | `RewardBonusPerLevelPercent` | `10` | Reward increase per level already cleared. |
+| General | `MaxModContracts` | `1` | Most contracts from other Sokenzane mods on one sheet, Jackpot included (0 to 5). |
+| General | `ModContractChancePercent` | `50` | Chance of a contract from another mod, rolled once for each one allowed. |
 | Each contract | `Enabled` | `true` | Removes the contract from the draw. |
-| Each contract | `RewardK` | 2 to 10 | Reward in thousands of dollars. |
+| Each contract | `RewardK` | 2 to 5 | Reward in thousands of dollars. Jackpot uses `JackpotRewardK`. |
 | Intact Delivery | `ShowHalo` | `true` | Golden light on the target. |
 | Radio Silence | `SecondsRequired` | `60` | Silence needed near monsters. |
 | Radio Silence | `DangerRadius` | `12` | Distance in meters at which a monster counts as close. |
@@ -81,7 +83,8 @@ Contract rules (which contracts, how many, rewards, timers) are read **from the 
 | The Hunter | `OrbsRequired` | `1` | Monster orbs needed. |
 | Cursed Cargo | `CursedRequired` | `1` | Cursed valuables needed (never more than the map holds). |
 | Safe Breaker | `SafesRequired` | `1` | Safes to crack (never more than the level holds). |
-| Jackpot (13) | `Enabled`, `RewardK` | `true`, `10` | Pay once when a real spin lands on Resurrection, even if the player already came back. |
+| Jackpot (13) | `ChancePercent` | `5` | Chance of Jackpot in a level where it can be played. |
+| Jackpot (13) | `Enabled`, `JackpotRewardK` | `true`, `25` | Pay once when a real spin lands on Resurrection, even if the player already came back. |
 | Vending Spree | `PurchasesRequired` | `3` | Products the team must buy. The contract needs at least this much stock at the draw. |
 | Bait & Kill | `KillsRequired` | `1` | Lured monsters to kill. |
 | Bait & Kill | `OnlyIfTeamOwnsBait` | `true` | Only offer it when the team has a bait robot to use. |

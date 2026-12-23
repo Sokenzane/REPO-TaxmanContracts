@@ -1,9 +1,19 @@
 # Changelog
 
-[1.8.0](#180---2026-12-22) · [1.7.1](#171---2026-12-22) · [1.7.0](#170---2026-12-22) · [1.6.0](#160---2026-12-21) · [1.5.0](#150---2026-12-21) · [1.4.0](#140---2026-12-20) · [1.3.2](#132---2026-12-18) · [1.3.1](#131---2026-12-16) · [1.3.0](#130---2026-12-15) · [1.2.0](#120---2026-12-15) · [1.1.0](#110---2026-12-15) · [1.0.0](#100---2026-12-15)
+[1.9.0](#190---2026-12-23) · [1.8.0](#180---2026-12-22) · [1.7.1](#171---2026-12-22) · [1.7.0](#170---2026-12-22) · [1.6.0](#160---2026-12-21) · [1.5.0](#150---2026-12-21) · [1.4.0](#140---2026-12-20) · [1.3.2](#132---2026-12-18) · [1.3.1](#131---2026-12-16) · [1.3.0](#130---2026-12-15) · [1.2.0](#120---2026-12-15) · [1.1.0](#110---2026-12-15) · [1.0.0](#100---2026-12-15)
 
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
+
+## [1.9.0] - 2026-12-23
+
+### Added
+- `MaxModContracts` (1) and `ModContractChancePercent` (50) in "1. General" control how often contracts from the other Sokenzane mods show up. `ChancePercent` (5) in "13. Jackpot" does the same for Jackpot.
+
+### Changed
+- A level now offers one contract from another Sokenzane mod at most, and only about every other level. With all the mods installed, nearly every level had one and some had three.
+- Jackpot is much rarer, 5% of the levels where it can be played, and pays $25K instead of $10K. The setting is now called `JackpotRewardK`. If you had changed the old reward, your value is kept.
+- If you turned off all the standard contracts, raise both general settings to keep getting contracts every level.
 
 ## [1.8.0] - 2026-12-22
 
