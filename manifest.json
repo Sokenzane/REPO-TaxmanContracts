@@ -1,6 +1,6 @@
 {
   "name": "TaxmanContracts",
-  "version_number": "1.9.0",
+  "version_number": "1.9.1",
   "website_url": "https://github.com/Sokenzane/REPO-TaxmanContracts",
   "description": "The Taxman offers optional contracts every level: extract a valuable intact, stay silent, extract everything, hunt an orb, lose no one, buy three products with Vending Machines, hit Jackpot with Death Lottery, and more. Cash rewards. Host only.",
   "dependencies": [
