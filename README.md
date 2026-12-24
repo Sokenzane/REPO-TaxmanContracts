@@ -13,7 +13,7 @@ Works in solo and multiplayer. **Only the host needs the mod** for the contracts
 By default, the Taxman draws 3 contracts each level out of 10 possible jobs, worth $2K to $10K each. One asks for a marked valuable without a scratch, another for 60 seconds of silence near a monster. Five of them only show up when the matching Sokenzane mod is installed.
 
 <details>
-<summary>The 10 contracts: objectives, failures and rewards</summary>
+<summary>The 11 contracts: objectives, failures and rewards</summary>
 
 | Contract | Objective | Fails when | Default reward |
 |---|---|---|---|
@@ -26,6 +26,7 @@ By default, the Taxman draws 3 contracts each level out of 10 possible jobs, wor
 | **Safe Breaker** | Crack a safe open. Only drawn when [Safe Cracking](https://thunderstore.io/c/repo/p/Sokenzane/SafeCracking/) is installed too, and the level has a safe. | The level ends before enough safes are cracked. | $4K |
 | **Bait & Kill** | Kill a monster while it is lured by a bait robot, or in the few seconds after. Only drawn when [Monster Bait](https://thunderstore.io/c/repo/p/Sokenzane/MonsterBait/) is installed too, and the team owns a bait. | The level ends before the kill. | $5K |
 | **Jackpot** | Land on **Resurrection** on a real [Death Lottery](https://thunderstore.io/c/repo/p/Sokenzane/DeathLottery/) spin. Offered only when the wheel is enabled, Resurrection is on it and a spin is available. | The level ends without that result. | $25K |
+| **Good Dog** | Do every extraction and end with a very happy dog (food at 80 or more). Only offered when [Company Pet](https://thunderstore.io/c/repo/p/Sokenzane/CompanyPet/) is installed and the crew has a dog. | The dog breaks, or the truck leaves with a hungry dog. | $4K |
 | **Vending Spree** | Buy three products as a team in the same level. Only offered when [Vending Machines](https://thunderstore.io/c/repo/p/Sokenzane/VendingMachines/) is enabled and the machines have enough products in stock. | The level ends before the team buys enough products. | $4K |
 
 </details>
@@ -35,7 +36,7 @@ By default, the Taxman draws 3 contracts each level out of 10 possible jobs, wor
 
 Paying with loot does not count as breaking or extracting it. All or Nothing adjusts its target. If you spend the marked valuable, Intact Delivery moves the mark to another undamaged valuable when one is available. You still need a real extraction to get paid.
 
-By default, the Taxman draws 3 contracts each level. There are 10 possible jobs. Five of them come from other Sokenzane mods: a sheet holds one of those at most, in about half of the levels. **Jackpot** is the rare one, offered in 5% of the levels where it can be played. You can change all of this in the settings. **Jackpot** and **No Casualties** never appear together. Everyone needs Death Lottery to play the wheel. Test spins and direct effects do not count. Rewards grow by 10% for every level already cleared in the run. Contracts are not offered in the shop, the lobby, the arena or the tutorial.
+By default, the Taxman draws 3 contracts each level. There are 11 possible jobs. Six of them come from other Sokenzane mods: a sheet holds one of those at most, in about half of the levels. **Jackpot** is the rare one, offered in 5% of the levels where it can be played. You can change all of this in the settings. **Jackpot** and **No Casualties** never appear together. Everyone needs Death Lottery to play the wheel. Test spins and direct effects do not count. Rewards grow by 10% for every level already cleared in the run. Contracts are not offered in the shop, the lobby, the arena or the tutorial.
 
 </details>
 

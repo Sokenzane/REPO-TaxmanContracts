@@ -40,6 +40,8 @@ namespace TaxmanContracts
         public static ConfigEntry<bool> JackpotEnabled;
         public static ConfigEntry<int> JackpotReward;
         public static ConfigEntry<int> JackpotChance;
+        public static ConfigEntry<bool> DogEnabled;
+        public static ConfigEntry<int> DogReward;
         public static ConfigEntry<bool> VendingEnabled;
         public static ConfigEntry<int> VendingRequired, VendingReward;
         public static ConfigEntry<bool> SafeEnabled;
@@ -151,6 +153,11 @@ namespace TaxmanContracts
             if (oldReward.Value != 10) JackpotReward.Value = oldReward.Value;
             cfg.Remove(oldReward.Definition);
             cfg.Save();
+
+            const string c11 = "14. Good Dog";
+            DogEnabled = cfg.Bind(c11, "Enabled", true,
+                "Finish the level with a very happy dog. Only drawn when the crew has a dog from Company Pet (host setting).");
+            DogReward = cfg.Bind(c11, "RewardK", 4, new ConfigDescription("Reward in thousands of dollars ($K).", new AcceptableValueRange<int>(0, 50)));
 
             const string h = "7. HUD";
             HudVisible = cfg.Bind(h, "Visible", true, "Show the contract sheet at all.");

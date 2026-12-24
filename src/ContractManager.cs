@@ -241,6 +241,7 @@ namespace TaxmanContracts
             if (ModConfig.VendingEnabled.Value && VendingAvailable()) candidates.Add(ContractType.VendingSpree);
             if (BaitAndKillAvailable()) candidates.Add(ContractType.BaitAndKill);
             if (ModConfig.JackpotEnabled.Value && LotteryLink.Available()) candidates.Add(ContractType.Jackpot);
+            if (ModConfig.DogEnabled.Value && PetLink.HasPet) candidates.Add(ContractType.GoodDog);
 
             var picked = _forceAllNextDraw
                 ? ContractDraw.All(candidates, UnityEngine.Random.Range)
@@ -317,6 +318,11 @@ namespace TaxmanContracts
                     c.BaseCount = LotteryLink.JackpotCount();
                     c.Goal = 1;
                     c.RewardK = ModConfig.JackpotReward.Value;
+                    break;
+                case ContractType.GoodDog:
+                    c.Goal = PetLink.Happy;
+                    c.Progress = Mathf.Clamp(PetLink.Food, 0, c.Goal);
+                    c.RewardK = ModConfig.DogReward.Value;
                     break;
                 case ContractType.VendingSpree:
                     c.BaseCount = VendingLink.PurchaseCount();
@@ -489,6 +495,19 @@ namespace TaxmanContracts
                 int bought = Mathf.Max(0, VendingLink.PurchaseCount() - spree.BaseCount);
                 if (spree.Progress != bought) { spree.Progress = bought; _dirty = true; }
                 if (bought >= spree.Goal) Complete(spree);
+            }
+
+            // Settled once every extraction point is done. A hungry dog can still be fed before the truck leaves.
+            var dog = Find(ContractType.GoodDog);
+            if (dog != null && dog.Status == ContractStatus.Active)
+            {
+                if (PetLink.IsBroken) Fail(dog);
+                else if (PetLink.HasPet)
+                {
+                    int food = Mathf.Clamp(PetLink.Food, 0, dog.Goal);
+                    if (dog.Progress != food) { dog.Progress = food; _dirty = true; }
+                    if (food >= dog.Goal && RoundDirector.instance != null && RoundDirector.instance.allExtractionPointsCompleted) Complete(dog);
+                }
             }
 
             var bait = Find(ContractType.BaitAndKill);
@@ -772,6 +791,8 @@ namespace TaxmanContracts
                 return Lang.T("Bait & Kill needs the Monster Bait mod.", "Appât mortel demande le mod Monster Bait.");
             if (t == ContractType.VendingSpree && !VendingAvailable())
                 return Lang.T("Vending Spree needs Vending Machines and enough stock.", "Frénésie d’achats nécessite Vending Machines et un stock suffisant.");
+            if (t == ContractType.GoodDog && !PetLink.HasPet)
+                return Lang.T("Good Dog needs the Company Pet mod and a dog in working order.", "Bon toutou demande le mod Company Pet et un chien en état de marche.");
             if (t == ContractType.SafeBreaker && SafeLink.SafeCount() <= 0)
                 return Lang.T("No safe in this level (spawn one with the Safe Cracking dev menu).", "Aucun coffre-fort dans ce niveau (fais-en apparaître un avec le menu dev de Safe Cracking).");
             if (t == ContractType.CursedCargo && CursedLink.CursedCount() <= 0)
@@ -820,6 +841,9 @@ namespace TaxmanContracts
                 : !LotteryLink.Active ? Lang.T("Death Lottery: turned off", "Death Lottery : désactivé")
                 : Lang.T($"Death Lottery: {LotteryLink.SpinsLeft()} spins left, {LotteryLink.JackpotCount()} jackpots, eligible {LotteryLink.Available()}",
                     $"Death Lottery : {LotteryLink.SpinsLeft()} tours restants, {LotteryLink.JackpotCount()} jackpots, tirage possible {(LotteryLink.Available() ? "oui" : "non")}");
+            yield return !PetLink.Present ? Lang.T("Company Pet: not installed", "Company Pet : pas installé")
+                : !PetLink.HasPet ? Lang.T("Company Pet: no dog in working order", "Company Pet : pas de chien en état de marche")
+                : Lang.T($"Company Pet: food {PetLink.Food}", $"Company Pet : faim {PetLink.Food}");
             yield return !BaitLink.Present ? Lang.T("Monster Bait: not installed", "Monster Bait : pas installé")
                 : !BaitLink.Active ? Lang.T("Monster Bait: turned off", "Monster Bait : désactivé")
                 : Lang.T($"Monster Bait: {BaitLink.OwnedBaits()} owned, {BaitLink.LuredKills()} lured kill(s) this level", $"Monster Bait : {BaitLink.OwnedBaits()} possédé(s), {BaitLink.LuredKills()} monstre(s) appâté(s) tué(s) ce niveau");

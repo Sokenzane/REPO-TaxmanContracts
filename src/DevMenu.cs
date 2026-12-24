@@ -15,7 +15,7 @@ namespace TaxmanContracts
         {
             ContractType.IntactDelivery, ContractType.RadioSilence, ContractType.AllOrNothing,
             ContractType.TheHunter, ContractType.NoCasualties, ContractType.CursedCargo, ContractType.SafeBreaker,
-            ContractType.BaitAndKill, ContractType.VendingSpree, ContractType.Jackpot,
+            ContractType.BaitAndKill, ContractType.VendingSpree, ContractType.Jackpot, ContractType.GoodDog,
         };
 
         private static string[] Actions => Lang.French ? ActionsFr : ActionsEn;
