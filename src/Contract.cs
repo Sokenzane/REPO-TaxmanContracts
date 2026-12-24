@@ -12,6 +12,7 @@ namespace TaxmanContracts
         BaitAndKill = 7, // only with the Monster Bait mod
         VendingSpree = 8, // only with Vending Machines
         Jackpot = 9, // only with Death Lottery
+        GoodDog = 10, // only with Company Pet, when the crew has a dog
     }
 
     internal enum ContractStatus
@@ -51,6 +52,7 @@ namespace TaxmanContracts
             ContractType.CursedCargo => Lang.T("Cursed Cargo", "Cargaison maudite"),
             ContractType.SafeBreaker => Lang.T("Safe Breaker", "Perceur de coffres"),
             ContractType.Jackpot => Lang.T("Jackpot", "Jackpot"),
+            ContractType.GoodDog => Lang.T("Good Dog", "Bon toutou"),
             ContractType.VendingSpree => Lang.T("Vending Spree", "Frénésie d’achats"),
             ContractType.BaitAndKill => Lang.T("Bait & Kill", "Appât mortel"),
             _ => t.ToString(),
@@ -85,6 +87,8 @@ namespace TaxmanContracts
                     return c.Goal > 1 ? Lang.T($"Crack safes ({c.Progress}/{c.Goal})", $"Ouvrir des coffres-forts ({c.Progress}/{c.Goal})") : Lang.T("Crack a safe", "Ouvrir un coffre-fort");
                 case ContractType.Jackpot:
                     return Lang.T("Land on Resurrection", "Tomber sur Résurrection");
+                case ContractType.GoodDog:
+                    return Lang.T($"Finish with a very happy dog (food {c.Progress}/{c.Goal})", $"Finir avec un chien très heureux (faim {c.Progress}/{c.Goal})");
                 case ContractType.VendingSpree:
                     return Lang.T($"Buy products ({c.Progress}/{c.Goal})", $"Acheter des produits ({c.Progress}/{c.Goal})");
                 case ContractType.BaitAndKill:

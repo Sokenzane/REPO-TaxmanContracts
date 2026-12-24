@@ -1,9 +1,14 @@
 # Changelog
 
-[1.9.1](#191---2026-12-24) · [1.9.0](#190---2026-12-23) · [1.8.0](#180---2026-12-22) · [1.7.1](#171---2026-12-22) · [1.7.0](#170---2026-12-22) · [1.6.0](#160---2026-12-21) · [1.5.0](#150---2026-12-21) · [1.4.0](#140---2026-12-20) · [1.3.2](#132---2026-12-18) · [1.3.1](#131---2026-12-16) · [1.3.0](#130---2026-12-15) · [1.2.0](#120---2026-12-15) · [1.1.0](#110---2026-12-15) · [1.0.0](#100---2026-12-15)
+[1.10.0](#1100---2026-12-24) · [1.9.1](#191---2026-12-24) · [1.9.0](#190---2026-12-23) · [1.8.0](#180---2026-12-22) · [1.7.1](#171---2026-12-22) · [1.7.0](#170---2026-12-22) · [1.6.0](#160---2026-12-21) · [1.5.0](#150---2026-12-21) · [1.4.0](#140---2026-12-20) · [1.3.2](#132---2026-12-18) · [1.3.1](#131---2026-12-16) · [1.3.0](#130---2026-12-15) · [1.2.0](#120---2026-12-15) · [1.1.0](#110---2026-12-15) · [1.0.0](#100---2026-12-15)
 
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
+
+## [1.10.0] - 2026-12-24
+
+### Added
+- Good Dog, a contract for [Company Pet](https://thunderstore.io/c/repo/p/Sokenzane/CompanyPet/): finish the level with a very happy dog and get $4K. It is only offered when the crew has a dog. It is paid once every extraction point is done, so you can still feed the dog at the last minute. It fails if the dog breaks.
 
 ## [1.9.1] - 2026-12-24
 
