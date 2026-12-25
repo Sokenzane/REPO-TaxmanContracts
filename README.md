@@ -116,7 +116,7 @@ For mod testers and server hosts who want to try every contract quickly. It is *
 
 Then, as the host, in a level:
 
-- **F6** opens or closes the menu (key configurable with `DevMenuKey`). Works with the optional [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/): press **F9** to list the dev menus of every installed Sokenzane mod and switch between them.
+- **F6** opens or closes the menu (key configurable with `DevMenuKey`). With the optional [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/) 1.8.0 or later, the same commands are in its **F9** menu, next to those of the other Sokenzane mods.
 - **Left / Right** chooses a contract (Cursed Cargo included), **Up / Down** chooses an action, **Enter** runs it.
 
 | Action | Effect |

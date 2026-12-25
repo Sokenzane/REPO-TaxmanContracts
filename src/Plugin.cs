@@ -46,6 +46,6 @@ namespace TaxmanContracts
     {
         public const string Guid = "Sokenzane.TaxmanContracts";
         public const string Name = "Taxman Contracts";
-        public const string Version = "1.10.0";
+        public const string Version = "1.10.2";
     }
 }
