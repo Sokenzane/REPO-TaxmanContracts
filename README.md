@@ -4,7 +4,9 @@
 
 # Taxman Contracts
 
-The Taxman has side jobs for you. Every level, he hands your team a few optional **contracts**. Fulfil them and he pays a cash bonus straight into the run's money. Fail them and you simply miss out on the bonus.
+**Adds side jobs to every level: deliver a valuable without a scratch, keep quiet near a monster, bring everyone home. The Taxman pays cash.**
+
+Every level, the Taxman hands your team a few optional **contracts**. Fulfil them and the bonus goes straight into the run's money. Fail them and you simply miss out on the bonus.
 
 Works in solo and multiplayer. **Only the host needs the mod** for the contracts to work; players who also install it get the contract sheet on their map and the announcements.
 
