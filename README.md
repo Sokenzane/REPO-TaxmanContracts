@@ -12,7 +12,7 @@ Works in solo and multiplayer. **Only the host needs the mod** for the contracts
 
 ## The contracts
 
-By default, the Taxman draws 3 contracts each level out of 10 possible jobs, worth $2K to $10K each. One asks for a marked valuable without a scratch, another for 60 seconds of silence near a monster. Five of them only show up when the matching Sokenzane mod is installed.
+By default, the Taxman draws 3 contracts each level out of 10 possible jobs, worth $2K to $10K each. One asks for a marked valuable without a scratch, another for 30 seconds of silence near a monster. Five of them only show up when the matching Sokenzane mod is installed.
 
 <details>
 <summary>The 11 contracts: objectives, failures and rewards</summary>
@@ -20,7 +20,7 @@ By default, the Taxman draws 3 contracts each level out of 10 possible jobs, wor
 | Contract | Objective | Fails when | Default reward |
 |---|---|---|---|
 | **Intact Delivery** | Extract one marked valuable (it glows gold) without it losing a single dollar. | The marked valuable takes any damage or is destroyed. | $2K |
-| **Radio Silence** | Stay silent on voice chat for 60 seconds while a monster is within 12 m of a living player. Talking near a monster resets the timer. Text-to-speech counts as talking. | Never fails, but the timer resets. Multiplayer only by default. | $2K |
+| **Radio Silence** | Stay silent on voice chat for 30 seconds while a monster is within 12 m of a living player. Talking near a monster resets the timer. Text-to-speech counts as talking. | Never fails, but the timer resets. Multiplayer only by default. | $2K |
 | **All or Nothing** | Extract every valuable that was on the map when the level started. | A single valuable is broken or lost. | $5K |
 | **The Hunter** | Extract the orb a monster drops when it dies. | The level ends without one. | $3K |
 | **No Casualties** | Complete every extraction point without anyone dying. Paid the moment the last extraction point is done. | Any player dies, even if revived later. | $3K |
@@ -29,7 +29,7 @@ By default, the Taxman draws 3 contracts each level out of 10 possible jobs, wor
 | **Bait & Kill** | Kill a monster while it is lured by a bait robot, or in the few seconds after. Only drawn when [Monster Bait](https://thunderstore.io/c/repo/p/Sokenzane/MonsterBait/) is installed too, and the team owns a bait. | The level ends before the kill. | $5K |
 | **Jackpot** | Land on **Resurrection** on a real [Death Lottery](https://thunderstore.io/c/repo/p/Sokenzane/DeathLottery/) spin. Offered only when the wheel is enabled, Resurrection is on it and a spin is available. | The level ends without that result. | $25K |
 | **Good Dog** | Do every extraction and end with a very happy dog (food at 80 or more). Only offered when [Company Pet](https://thunderstore.io/c/repo/p/Sokenzane/CompanyPet/) is installed and the crew has a dog. | The dog breaks, or the truck leaves with a hungry dog. | $4K |
-| **Vending Spree** | Buy three products as a team in the same level. Only offered when [Vending Machines](https://thunderstore.io/c/repo/p/Sokenzane/VendingMachines/) is enabled and the machines have enough products in stock. | The level ends before the team buys enough products. | $4K |
+| **Vending Spree** | Buy three products as a team from the vending machines of the same level. Only offered when [Vending Machines](https://thunderstore.io/c/repo/p/Sokenzane/VendingMachines/) is enabled and the machines have enough products in stock. | The level ends before the team buys enough products. | $4K |
 
 </details>
 
@@ -53,6 +53,7 @@ Hold up your **map (Tab)** to read the contract sheet: each job, its progress an
 - Prefer it always on screen? Set `ShowWith = Always`. Press **F8** to turn the sheet off or on. A short message confirms it, and the choice is kept for your next games.
 - A **big announcement** pops up when the Taxman hands out the contracts and when one is completed or failed.
 - The Intact Delivery target carries a **pulsing golden light**, and the sheet tells you how far away it is.
+- Aim at that valuable or hold it, and a **small yellow form** appears under the crosshair with its name. A twin of the same object shows nothing: only the marked one counts. Each player needs the mod to see it.
 
 </details>
 
@@ -79,7 +80,8 @@ Contract rules (which contracts, how many, rewards, timers) are read **from the 
 | Each contract | `Enabled` | `true` | Removes the contract from the draw. |
 | Each contract | `RewardK` | 2 to 5 | Reward in thousands of dollars. Jackpot uses `JackpotRewardK`. |
 | Intact Delivery | `ShowHalo` | `true` | Golden light on the target. |
-| Radio Silence | `SecondsRequired` | `60` | Silence needed near monsters. |
+| Intact Delivery | `ShowSymbol` | `true` | Symbol and name under the crosshair when you aim at the target or hold it. |
+| Radio Silence | `SilenceSeconds` | `30` | Silence needed near monsters. |
 | Radio Silence | `DangerRadius` | `12` | Distance in meters at which a monster counts as close. |
 | Radio Silence | `MultiplayerOnly` | `true` | Skips this contract in solo. |
 | All or Nothing | `RequiredPercent` | `100` | Lower it to allow a few losses. |
@@ -116,7 +118,7 @@ For mod testers and server hosts who want to try every contract quickly. It is *
 
 Then, as the host, in a level:
 
-- **F6** opens or closes the menu (key configurable with `DevMenuKey`). Works with the optional [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/): press **F9** to list the dev menus of every installed Sokenzane mod and switch between them.
+- **F6** opens or closes the menu (key configurable with `DevMenuKey`). With the optional [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/) 1.8.0 or later, the same commands are in its **F9** menu, next to those of the other Sokenzane mods.
 - **Left / Right** chooses a contract (Cursed Cargo included), **Up / Down** chooses an action, **Enter** runs it.
 
 | Action | Effect |

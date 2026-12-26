@@ -13,6 +13,7 @@ TaxmanContracts/
 │   ├── Patches.cs       Harmony prefixes (read-only hooks)
 │   ├── ContractHud.cs   IMGUI contract sheet, shown while MapToolController.instance.Active
 │   ├── DevMenu.cs       Keyboard-driven dev / test menu (host only, off by default)
+│   ├── ContractIcon.cs  The form symbol of the marked valuable (crosshair and sheet)
 │   └── TargetHalo.cs    Golden light on the Intact Delivery target
 ├── scripts/             build.ps1 (build + install to r2modman), package.ps1 (Thunderstore zip)
 ├── assets/icon.png      256x256 Thunderstore icon

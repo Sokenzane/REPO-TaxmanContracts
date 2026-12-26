@@ -16,6 +16,7 @@ namespace TaxmanContracts
         public static ConfigEntry<bool> IntactEnabled;
         public static ConfigEntry<int> IntactReward;
         public static ConfigEntry<bool> IntactHalo;
+        public static ConfigEntry<bool> IntactSymbol;
 
         public static ConfigEntry<bool> SilenceEnabled;
         public static ConfigEntry<int> SilenceReward;
@@ -86,12 +87,17 @@ namespace TaxmanContracts
             IntactEnabled = cfg.Bind(c1, "Enabled", true, "Extract one marked valuable without it losing any value.");
             IntactReward = cfg.Bind(c1, "RewardK", 2, new ConfigDescription("Reward in thousands of dollars ($K).", new AcceptableValueRange<int>(0, 50)));
             IntactHalo = cfg.Bind(c1, "ShowHalo", true, "Show a golden light on the marked valuable (local setting).");
+            IntactSymbol = cfg.Bind(c1, "ShowSymbol", true, "Show a small symbol and the name of the marked valuable when you aim at it or hold it (local setting).");
 
             const string c2 = "3. Radio Silence";
             SilenceEnabled = cfg.Bind(c2, "Enabled", true, "Stay silent on voice chat while a monster is close.");
             SilenceReward = cfg.Bind(c2, "RewardK", 2, new ConfigDescription("Reward in thousands of dollars ($K).", new AcceptableValueRange<int>(0, 50)));
-            SilenceSeconds = cfg.Bind(c2, "SecondsRequired", 60,
+            SilenceSeconds = cfg.Bind(c2, "SilenceSeconds", 30,
                 new ConfigDescription("Seconds of silence needed while a monster is close. Talking near a monster resets the timer.", new AcceptableValueRange<int>(10, 300)));
+            // Up to 1.10.2 this was SecondsRequired, 60 by default. Drop that default, keep a value the player chose.
+            var oldSeconds = cfg.Bind(c2, "SecondsRequired", 60, new ConfigDescription("Replaced by SilenceSeconds.", new AcceptableValueRange<int>(10, 300)));
+            if (oldSeconds.Value != 60) SilenceSeconds.Value = oldSeconds.Value;
+            cfg.Remove(oldSeconds.Definition);
             SilenceDangerRadius = cfg.Bind(c2, "DangerRadius", 12f,
                 new ConfigDescription("A monster counts as close within this many meters of any living player.", new AcceptableValueRange<float>(4f, 40f)));
             SilenceMultiplayerOnly = cfg.Bind(c2, "MultiplayerOnly", true, "Only offer this contract in multiplayer, where voice chat exists.");
@@ -137,10 +143,10 @@ namespace TaxmanContracts
 
             const string c9 = "12. Vending Spree";
             VendingEnabled = cfg.Bind(c9, "Enabled", true,
-                "Buy products in one level. Requires Vending Machines and enough stock (host setting).");
+                "Buy products from the vending machines of one level. Requires Vending Machines and enough stock (host setting).");
             VendingReward = cfg.Bind(c9, "RewardK", 4, new ConfigDescription("Reward in thousands of dollars ($K).", new AcceptableValueRange<int>(0, 50)));
             VendingRequired = cfg.Bind(c9, "PurchasesRequired", 3,
-                new ConfigDescription("Products to buy as a team this level.", new AcceptableValueRange<int>(3, 30)));
+                new ConfigDescription("Products the team must buy from the level's vending machines.", new AcceptableValueRange<int>(3, 30)));
 
             const string c10 = "13. Jackpot";
             JackpotEnabled = cfg.Bind(c10, "Enabled", true,
