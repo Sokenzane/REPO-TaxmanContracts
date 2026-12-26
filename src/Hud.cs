@@ -77,7 +77,8 @@ namespace TaxmanContracts
         float fontCheckedAt = -10;
         readonly List<Line> lines = new List<Line>();
         readonly List<Image> boxes = new List<Image>();
-        int usedLines, usedBoxes;
+        readonly List<RawImage> pictures = new List<RawImage>();
+        int usedLines, usedBoxes, usedPictures;
         TextMeshProUGUI ruler;
         RawImage veil;
         Image ringBack, ring;
@@ -127,7 +128,7 @@ namespace TaxmanContracts
         {
             Build(parent);
             if (!root.activeSelf) root.SetActive(true);
-            usedLines = usedBoxes = 0;
+            usedLines = usedBoxes = usedPictures = 0;
             veiled = holding = false;
         }
 
@@ -135,6 +136,7 @@ namespace TaxmanContracts
         {
             for (int i = usedLines; i < lines.Count; i++) lines[i].Hide();
             for (int i = usedBoxes; i < boxes.Count; i++) boxes[i].enabled = false;
+            for (int i = usedPictures; i < pictures.Count; i++) pictures[i].enabled = false;
             veil.enabled = veiled;
             ring.enabled = ringBack.enabled = holding;
         }
@@ -169,6 +171,24 @@ namespace TaxmanContracts
             image.rectTransform.anchoredPosition = new Vector2(left, y);
             image.rectTransform.sizeDelta = new Vector2(width, height);
             image.color = color;
+        }
+
+        /// <summary>A square picture, placed by its left edge and its middle.</summary>
+        internal void Picture(Texture texture, float left, float y, float size, Color color)
+        {
+            if (usedPictures == pictures.Count)
+            {
+                var added = Add<RawImage>(back, "Picture");
+                added.rectTransform.pivot = new Vector2(0, .5f);
+                added.raycastTarget = false;
+                pictures.Add(added);
+            }
+            var picture = pictures[usedPictures++];
+            picture.enabled = true;
+            picture.texture = texture;
+            picture.rectTransform.anchoredPosition = new Vector2(left, y);
+            picture.rectTransform.sizeDelta = new Vector2(size, size);
+            picture.color = color;
         }
 
         internal void Bar(float y, float amount, Color color, float width = 120)
@@ -221,6 +241,7 @@ namespace TaxmanContracts
             {
                 lines.Clear();
                 boxes.Clear();
+                pictures.Clear();
                 gameFont = false;
                 root = new GameObject("TaxmanContracts.Hud") { hideFlags = HideFlags.HideAndDontSave };
                 root.transform.SetParent(parent, false);

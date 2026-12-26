@@ -90,7 +90,7 @@ namespace TaxmanContracts
                 case ContractType.GoodDog:
                     return Lang.T($"Finish with a very happy dog (food {c.Progress}/{c.Goal})", $"Finir avec un chien très heureux (faim {c.Progress}/{c.Goal})");
                 case ContractType.VendingSpree:
-                    return Lang.T($"Buy products ({c.Progress}/{c.Goal})", $"Acheter des produits ({c.Progress}/{c.Goal})");
+                    return Lang.T($"Buy from the level's vending machines ({c.Progress}/{c.Goal})", $"Acheter aux distributeurs du niveau ({c.Progress}/{c.Goal})");
                 case ContractType.BaitAndKill:
                     return c.Goal > 1 ? Lang.T($"Kill monsters lured by a bait ({c.Progress}/{c.Goal})", $"Tuer des monstres attirés par un appât ({c.Progress}/{c.Goal})") : Lang.T("Kill a monster lured by a bait", "Tuer un monstre attiré par un appât");
                 default:

@@ -1,9 +1,23 @@
 # Changelog
 
-[1.10.1](#1101---2026-12-25) · [1.10.0](#1100---2026-12-24) · [1.9.1](#191---2026-12-24) · [1.9.0](#190---2026-12-23) · [1.8.0](#180---2026-12-22) · [1.7.1](#171---2026-12-22) · [1.7.0](#170---2026-12-22) · [1.6.0](#160---2026-12-21) · [1.5.0](#150---2026-12-21) · [1.4.0](#140---2026-12-20) · [1.3.2](#132---2026-12-18) · [1.3.1](#131---2026-12-16) · [1.3.0](#130---2026-12-15) · [1.2.0](#120---2026-12-15) · [1.1.0](#110---2026-12-15) · [1.0.0](#100---2026-12-15)
+[1.10.3](#1103---2026-12-26) · [1.10.2](#1102---2026-12-25) · [1.10.1](#1101---2026-12-25) · [1.10.0](#1100---2026-12-24) · [1.9.1](#191---2026-12-24) · [1.9.0](#190---2026-12-23) · [1.8.0](#180---2026-12-22) · [1.7.1](#171---2026-12-22) · [1.7.0](#170---2026-12-22) · [1.6.0](#160---2026-12-21) · [1.5.0](#150---2026-12-21) · [1.4.0](#140---2026-12-20) · [1.3.2](#132---2026-12-18) · [1.3.1](#131---2026-12-16) · [1.3.0](#130---2026-12-15) · [1.2.0](#120---2026-12-15) · [1.1.0](#110---2026-12-15) · [1.0.0](#100---2026-12-15)
 
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
+
+## [1.10.3] - 2026-12-26
+
+### Added
+- Intact Delivery: aim at the marked valuable or hold it, and a small yellow form appears under the crosshair with its name. The same symbol is next to the contract on the sheet. Turn it off with `ShowSymbol`.
+
+### Changed
+- Radio Silence asks for 30 seconds of silence instead of 60. If you had set another number, it is kept. The setting is now called `SilenceSeconds`.
+- Vending Spree says where to buy: "Buy from the level's vending machines" instead of "Buy products".
+
+## [1.10.2] - 2026-12-25
+
+### Changed
+- With [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/) 1.8.0, the test commands are lines of its **F9** menu. Without it, the mod's own test menu works as before.
 
 ## [1.10.1] - 2026-12-25
 

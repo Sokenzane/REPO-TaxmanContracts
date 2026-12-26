@@ -46,6 +46,10 @@ namespace TaxmanContracts
         private float _noticeUntil = -1f;
         private readonly Hud _hud = new Hud();
 
+        private const float MarkFade = 0.15f;
+        private float _markUntil = -1f;
+        private string _markName = "";
+
         /// <summary>True while the local player holds the map tool up.</summary>
         internal static bool MapOpen()
         {
@@ -149,15 +153,33 @@ namespace TaxmanContracts
             }
         }
 
+        private void LateUpdate()
+        {
+            float notice = _noticeUntil - Time.unscaledTime;
+            string marked = null;
+            try { marked = MarkedInSight(); }
+            catch { /* The mark is a help, never a reason to spam errors. */ }
+
+            if (marked != null)
+            {
+                _markName = marked;
+                _markUntil = Time.unscaledTime + MarkFade;
+            }
+            float mark = Mathf.Clamp01((_markUntil - Time.unscaledTime) / MarkFade);
+
+            if ((notice <= 0f && mark <= 0f) || Hud.MenuOpen) { _hud.Hide(); return; }
+            _hud.Begin(transform);
+            if (notice > 0f) DrawNotice(notice);
+            if (mark > 0f) DrawMark(mark);
+            _hud.End();
+        }
+
         /// <summary>
         /// A short message after the toggle key is pressed: the choice is saved between games,
         /// so an accidental press must not hide the sheet without a word.
         /// </summary>
-        private void LateUpdate()
+        private void DrawNotice(float left)
         {
-            float left = _noticeUntil - Time.unscaledTime;
-            if (left <= 0f || Hud.MenuOpen) { _hud.Hide(); return; }
-
             string key = Hud.Key(ModConfig.HudToggleKey.Value);
             string msg = !ModConfig.HudVisible.Value
                 ? Lang.T($"Contracts hidden, press {key} to show them", $"Contrats masqués, {key} pour les afficher")
@@ -166,9 +188,53 @@ namespace TaxmanContracts
                     : Lang.T("Contracts shown, open the map to see them", "Contrats affichés, ouvre la carte pour les voir");
             var color = Hud.Ink;
             color.a = Mathf.Clamp01(left / 0.4f);
-            _hud.Begin(transform);
             _hud.Text(msg, 0f, -300f, Hud.Main, color, Hud.Side.Center, 1f + 0.18f * Hud.Pop(_noticeUntil - NoticeSeconds));
-            _hud.End();
+        }
+
+        /// <summary>The form symbol and the name of the marked valuable, under the crosshair.</summary>
+        private void DrawMark(float alpha)
+        {
+            const float size = 26f, gap = 6f;
+            float left = -(size + gap + _hud.Width(_markName, Hud.Main)) * 0.5f;
+            const float y = Hud.First + 1f;
+            _hud.Picture(ContractIcon.Page, left + 1.5f, y - 2f, size, new Color(0f, 0f, 0f, 0.85f * alpha));
+            _hud.Picture(ContractIcon.Page, left, y, size, new Color(0.1f, 0.09f, 0f, alpha));
+            _hud.Picture(ContractIcon.Cut, left, y, size, new Color(Hud.Yellow.r, Hud.Yellow.g, Hud.Yellow.b, alpha));
+            _hud.Text(_markName, left + size + gap, Hud.First, Hud.Main, new Color(Hud.Ink.r, Hud.Ink.g, Hud.Ink.b, alpha), Hud.Side.Left);
+        }
+
+        /// <summary>The marked valuable's name while the player aims at it or holds it, or null.</summary>
+        private static string MarkedInSight()
+        {
+            if (!ModConfig.IntactSymbol.Value) return null;
+            var cm = ContractManager.Instance;
+            var view = cm != null ? cm.View : null;
+            if (view == null || !ContractManager.InLevel() || MapOpen()) return null;
+            bool active = false;
+            foreach (var c in view.Contracts)
+                if (c.Type == ContractType.IntactDelivery && c.Status == ContractStatus.Active) active = true;
+            if (!active) return null;
+
+            var target = cm.ResolveTarget();
+            var seen = target != null ? InSight() : null;
+            if (seen == null || seen.gameObject != target) return null;
+            return string.IsNullOrEmpty(view.TargetName) ? Lang.T("Marked valuable", "Objet marqué") : Hud.Plain(view.TargetName);
+        }
+
+        /// <summary>
+        /// What the player holds, or could grab right now. The game remembers the last object looked at
+        /// and never forgets it, so this casts the same ray as the game's own grab check.
+        /// </summary>
+        private static PhysGrabObject InSight()
+        {
+            var grabber = PhysGrabber.instance;
+            if (grabber == null) return null;
+            if (grabber.grabbed) return grabber.grabbedPhysGrabObject;
+            var player = grabber.playerAvatar;
+            if (player == null || player.isDisabled || player.deadSet || player.localCamera == null) return null;
+            var eye = player.localCamera.GetOverrideTransform();
+            if (!Physics.Raycast(eye.position, eye.forward, out var hit, grabber.grabRange, grabber.mask, QueryTriggerInteraction.Ignore)) return null;
+            return hit.transform.GetComponentInParent<PhysGrabObject>();
         }
 
         private void DrawSheet(ContractManager cm, Net.Snapshot view, Rect r, float s, float pad, float headerH, float rowH,
@@ -245,6 +311,13 @@ namespace TaxmanContracts
             float textW = row.xMax - textX;
             Color titleColor = failed ? InkFaded : Ink;
             Text(new Rect(textX, row.y, textW, lineH), c.Title, _line, titleColor, alpha);
+            if (c.Type == ContractType.IntactDelivery && c.Status == ContractStatus.Active && ModConfig.IntactSymbol.Value)
+            {
+                // The same symbol as under the crosshair.
+                float icon = 19f * s, after = _line.CalcSize(new GUIContent(c.Title)).x + 7f * s;
+                GUI.color = new Color(Ink.r, Ink.g, Ink.b, Ink.a * alpha);
+                GUI.DrawTexture(new Rect(textX + after, row.y + (lineH - icon) * 0.5f, icon, icon), ContractIcon.Cut);
+            }
             Text(new Rect(textX, row.y, textW, lineH), $"${c.RewardK}K", _lineRight, failed ? InkFaded : GreenInk, alpha);
 
             if (failed)

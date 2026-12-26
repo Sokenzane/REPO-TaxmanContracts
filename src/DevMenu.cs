@@ -9,7 +9,7 @@ namespace TaxmanContracts
     /// Keyboard-driven test menu (arrows + Enter), so it never fights the game for the mouse.
     /// Disabled unless DevMenuEnabled is set; actions only run on the host.
     /// </summary>
-    internal sealed class DevMenu : MonoBehaviour
+    internal sealed partial class DevMenu : MonoBehaviour
     {
         private static readonly ContractType[] Types =
         {
@@ -127,7 +127,7 @@ namespace TaxmanContracts
             _statusTimer = 6f;
         }
 
-        private static readonly Color Accent = new Color(1f, .82f, .25f);
+        internal static readonly Color Accent = new Color(1f, .82f, .25f);
 
         private void OnGUI()
         {
